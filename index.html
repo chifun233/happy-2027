@@ -1,0 +1,2277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="新年快乐" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://chifun233.github.io/happy-2027/" />
+  <meta property="og:title" content="Happy 2027 · TO LLLiang" />
+  <meta property="og:description" content="新年快乐" />
+  <meta property="og:image" content="https://chifun233.github.io/happy-2027/cover.jpg" />
+  <meta property="og:image:width" content="300" />
+  <meta property="og:image:height" content="300" />
+  <meta itemprop="name" content="Happy 2027 · TO LLLiang" />
+  <meta itemprop="description" content="新年快乐" />
+  <meta itemprop="image" content="https://chifun233.github.io/happy-2027/cover.jpg" />
+  <link rel="icon" type="image/jpeg" href="https://chifun233.github.io/happy-2027/cover.jpg" />
+  <link rel="apple-touch-icon" href="https://chifun233.github.io/happy-2027/cover.jpg" />
+  <meta name="theme-color" content="#061026" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Happy 2027 · TO LLLiang</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #061026;
+      overscroll-behavior: none;
+      touch-action: none;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .hud {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 10;
+    }
+
+    .hud-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid rgba(226, 240, 255, 0.22);
+      background: rgba(9, 20, 48, 0.36);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: rgba(235, 244, 255, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.25s ease, background 0.2s ease;
+      padding: 0;
+      outline: none;
+    }
+
+    .hud-btn:active {
+      transform: scale(0.9);
+      background: rgba(20, 42, 92, 0.56);
+    }
+
+    .hud-btn.muted {
+      opacity: 0.45;
+    }
+
+    .hint-layer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 52%;
+      text-align: center;
+      pointer-events: none;
+      z-index: 5;
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .hint-text {
+      display: inline-block;
+      font-size: 13px;
+      letter-spacing: 0.34em;
+      padding-left: 0.34em;
+      color: rgba(228, 240, 255, 0.68);
+      text-shadow: 0 0 14px rgba(146, 206, 255, 0.45);
+      animation: breathe 2.8s ease-in-out infinite;
+    }
+
+    .hint-layer.hidden {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+
+    @keyframes breathe {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.92; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Offscreen 300x300 thumbnail for WeChat in-app link forwarding -->
+  <img src="./cover.jpg" alt="Happy 2027" width="300" height="300" style="position:fixed;left:-9999px;top:-9999px;width:300px;height:300px;opacity:0;pointer-events:none;" />
+  <canvas id="stage"></canvas>
+
+  <div class="hud" aria-label="控制栏">
+    <button id="btn-relight" class="hud-btn" title="再点一支线香花火" aria-label="再点一支线香花火">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2.5v3.2M12 18.3v3.2M5.2 5.2l2.3 2.3M16.5 16.5l2.3 2.3M2.5 12h3.2M18.3 12h3.2M5.2 18.8l2.3-2.3M16.5 7.5l2.3-2.3"/>
+        <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+      </svg>
+    </button>
+    <button id="btn-sound" class="hud-btn" title="声音开关" aria-label="声音开关">
+      <svg id="icon-sound-on" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <path d="M15.4 8.6a5 5 0 0 1 0 6.8"/>
+        <path d="M18.4 5.8a9 9 0 0 1 0 12.4"/>
+      </svg>
+      <svg id="icon-sound-off" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <line x1="22" y1="9" x2="16" y2="15"/>
+        <line x1="16" y1="9" x2="22" y2="15"/>
+      </svg>
+    </button>
+  </div>
+
+  <div id="hint" class="hint-layer">
+    <span id="hint-text" class="hint-text">轻划点燃</span>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const hintEl = document.getElementById('hint');
+    const hintTextEl = document.getElementById('hint-text');
+    const btnRelight = document.getElementById('btn-relight');
+    const btnSound = document.getElementById('btn-sound');
+    const iconSoundOn = document.getElementById('icon-sound-on');
+    const iconSoundOff = document.getElementById('icon-sound-off');
+
+    // ================= Audio Engine (Whisper-Soft Pure Web Audio) =================
+    const Sound = {
+      ctx: null,
+      enabled: true,
+      unlocked: false,
+
+      init() {
+        if (!this.enabled) return;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        this.unlocked = true;
+      },
+
+      toggle() {
+        this.enabled = !this.enabled;
+        btnSound.classList.toggle('muted', !this.enabled);
+        iconSoundOn.style.display = this.enabled ? '' : 'none';
+        iconSoundOff.style.display = this.enabled ? 'none' : '';
+        if (this.enabled) {
+          this.init();
+          this.playBell(1046.5, 0.06);
+        }
+      },
+
+      // Soft match ignition shimmer
+      playIgnite() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        // Filtered soft air strike
+        const len = Math.floor(this.ctx.sampleRate * 0.22);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+        }
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1800, now);
+        filter.frequency.exponentialRampToValueAtTime(3400, now + 0.18);
+        filter.Q.value = 1.6;
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        src.connect(filter).connect(gain).connect(this.ctx.destination);
+        src.start(now);
+
+        // Warm crystalline ping
+        this.playBell(880, 0.055, 0.65);
+      },
+
+      // Delicate senko hanabi crackle tick
+      playCrackle() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const len = Math.floor(this.ctx.sampleRate * 0.025);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.22));
+        }
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 2600 + Math.random() * 2400;
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.028 + Math.random() * 0.022, now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.024);
+        src.connect(filter).connect(gain).connect(this.ctx.destination);
+        src.start(now);
+      },
+
+      // Soft rising stardust meteor
+      playLaunch() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420 + Math.random() * 110, now);
+        osc.frequency.exponentialRampToValueAtTime(980 + Math.random() * 200, now + 0.32);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.032, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.34);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.36);
+      },
+
+      // Gentle pentatonic celesta bloom + distant muffled puff
+      playFireworkBloom(catIdx = 0, isSpecial = false) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // Soft muffled sky puff
+        const len = Math.floor(this.ctx.sampleRate * 0.35);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
+        }
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(520, now);
+        lp.frequency.exponentialRampToValueAtTime(140, now + 0.32);
+        const ng = this.ctx.createGain();
+        ng.gain.setValueAtTime(0.06, now);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+        src.connect(lp).connect(ng).connect(this.ctx.destination);
+        src.start(now);
+
+        // Ethereal celesta sparkle notes (D-major / B-minor starlight pentatonic)
+        const scales = [
+          [587.33, 880.0, 1174.66], // D5 A5 D6 (Fold)
+          [659.25, 987.77, 1318.51], // E5 B5 E6 (Tux)
+          [739.99, 1108.73, 1479.98] // F#5 C#6 F#6 (White)
+        ];
+        const chord = scales[catIdx % 3];
+        const notes = isSpecial ? [...chord, chord[0] * 2] : [chord[0], chord[1]];
+        notes.forEach((freq, idx) => {
+          this.playBell(freq, isSpecial ? 0.045 : 0.036, 1.15, idx * 0.055);
+        });
+      },
+
+      // Shimmering reveal chord for Happy 2027
+      playReveal2027() {
+        if (!this.enabled || !this.ctx) return;
+        const notes = [587.33, 739.99, 880.0, 1108.73, 1318.51, 1760.0];
+        notes.forEach((f, idx) => {
+          this.playBell(f, 0.042, 1.9, idx * 0.085);
+        });
+      },
+
+      // Cute little collar bell jingle (subtle pitch variation per mood!)
+      playCatBell(catIdx, moodIdx = 0) {
+        if (!this.enabled || !this.ctx) return;
+        const base = catIdx === 0 ? 1244.5 : catIdx === 1 ? 987.8 : 1480.0;
+        const moodFactor = [0.94, 1.06, 0.88, 1.18, 1.12, 1.26][moodIdx % 6];
+        const f = base * moodFactor;
+        this.playBell(f, 0.052, 0.48, 0);
+        this.playBell(f * 1.25, 0.038, 0.42, 0.065);
+      },
+
+      playBell(freq, vol = 0.045, dur = 0.9, delay = 0) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const overtone = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const g2 = this.ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        overtone.type = 'triangle';
+        overtone.frequency.setValueAtTime(freq * 2.003, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0005, now + dur);
+
+        g2.gain.setValueAtTime(vol * 0.18, now);
+        g2.gain.exponentialRampToValueAtTime(0.0002, now + dur * 0.45);
+
+        osc.connect(gain).connect(this.ctx.destination);
+        overtone.connect(g2).connect(this.ctx.destination);
+        osc.start(now);
+        overtone.start(now);
+        osc.stop(now + dur + 0.05);
+        overtone.stop(now + dur * 0.5 + 0.05);
+      }
+    };
+
+    // ================= Layout & Tactile Risograph Paper Grain =================
+    let W = 390, H = 844, DPR = 1;
+    let roofY = 710, catScale = 1, catSpread = 110;
+    const INK = '#161922';
+
+    const grainTile = document.createElement('canvas');
+    grainTile.width = 160;
+    grainTile.height = 160;
+    (function buildGrain() {
+      const gctx = grainTile.getContext('2d');
+      const img = gctx.createImageData(160, 160);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const bright = Math.random() > 0.48 ? 248 : 16;
+        img.data[i] = bright;
+        img.data[i + 1] = bright - (bright > 100 ? 4 : 0);
+        img.data[i + 2] = bright - (bright > 100 ? 10 : 0);
+        img.data[i + 3] = Math.floor(Math.random() * 24);
+      }
+      gctx.putImageData(img, 0, 0);
+    })();
+    let grainPattern = null;
+
+    // ================= Hand-Drawn Crayon / Risograph Stroke Engine =================
+    // Deterministic seeded PRNG so hand-drawn crayon texture never flickers wildly
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // Smooth closed or open Catmull-Rom spline sampling
+    function sampleSpline(pts, closed = true, segSteps = 10) {
+      const out = [];
+      const n = pts.length;
+      const get = (i) => closed ? pts[(i + n) % n] : pts[Math.max(0, Math.min(n - 1, i))];
+      const count = closed ? n : n - 1;
+      for (let i = 0; i < count; i++) {
+        const p0 = get(i - 1), p1 = get(i), p2 = get(i + 1), p3 = get(i + 2);
+        for (let s = 0; s < segSteps; s++) {
+          const u = s / segSteps;
+          const u2 = u * u, u3 = u2 * u;
+          const x = 0.5 * (
+            (2 * p1[0]) +
+            (-p0[0] + p2[0]) * u +
+            (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * u2 +
+            (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * u3
+          );
+          const y = 0.5 * (
+            (2 * p1[1]) +
+            (-p0[1] + p2[1]) * u +
+            (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * u2 +
+            (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * u3
+          );
+          out.push([x, y]);
+        }
+      }
+      if (!closed) out.push(pts[n - 1]);
+      return out;
+    }
+
+    // Draw matte flat gouache fill + organic fuzzy charcoal-crayon outline (matching reference!)
+    function crayonBlob(c, pts, fill, strokeColor = '#181a20', lineW = 3.0, seed = 11, closed = true) {
+      const rand = mulberry32(seed);
+      const poly = sampleSpline(pts, closed, 10);
+      if (poly.length < 2) return;
+
+      // Subtle hand wobble on the fill polygon too
+      if (fill) {
+        c.fillStyle = fill;
+        c.beginPath();
+        c.moveTo(poly[0][0], poly[0][1]);
+        for (let i = 1; i < poly.length; i++) {
+          c.lineTo(poly[i][0] + (rand() - 0.5) * 0.7, poly[i][1] + (rand() - 0.5) * 0.7);
+        }
+        if (closed) c.closePath();
+        c.fill();
+      }
+
+      if (!strokeColor) return;
+      crayonStrokePoly(c, poly, strokeColor, lineW, seed + 77, closed);
+    }
+
+    function crayonStrokePoly(c, poly, color, width, seed, closed = false) {
+      const rand = mulberry32(seed);
+      c.save();
+      c.fillStyle = color;
+      const total = closed ? poly.length : poly.length - 1;
+      for (let i = 0; i < total; i++) {
+        const a = poly[i];
+        const b = poly[(i + 1) % poly.length];
+        const dist = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const steps = Math.max(1, Math.ceil(dist / 1.35));
+        for (let s = 0; s < steps; s++) {
+          const u = s / steps;
+          const x = a[0] + (b[0] - a[0]) * u;
+          const y = a[1] + (b[1] - a[1]) * u;
+          // Core soft crayon stroke
+          const r = width * (0.44 + rand() * 0.17);
+          c.globalAlpha = 0.76 + rand() * 0.24;
+          c.beginPath();
+          c.arc(x + (rand() - 0.5) * 0.85, y + (rand() - 0.5) * 0.85, r, 0, Math.PI * 2);
+          c.fill();
+          // Occasional dry-brush grain speck on edge
+          if (rand() < 0.35) {
+            c.globalAlpha = 0.35 + rand() * 0.35;
+            c.beginPath();
+            c.arc(x + (rand() - 0.5) * width * 0.75, y + (rand() - 0.5) * width * 0.75, r * 0.52, 0, Math.PI * 2);
+            c.fill();
+          }
+        }
+      }
+      c.restore();
+    }
+
+    function crayonLine(c, x1, y1, x2, y2, color, width, seed = 31) {
+      crayonStrokePoly(c, [[x1, y1], [(x1 + x2) * 0.5, (y1 + y2) * 0.5], [x2, y2]], color, width, seed, false);
+    }
+
+    // Pre-baked hand-drawn cat sprites (2 subtle "line-boil" frames × poses = super authentic & 60fps!)
+    const CAT_SPRITE_W = 148;
+    const CAT_SPRITE_H = 128;
+    const CAT_CX = 74;
+    const CAT_CY = 74;
+    const catSprites = {};
+
+    function bakeSingleCat(id, mood, pawRaised, boilFrame) {
+      const off = document.createElement('canvas');
+      off.width = CAT_SPRITE_W * 2;
+      off.height = CAT_SPRITE_H * 2;
+      const c = off.getContext('2d');
+      c.scale(2, 2);
+      c.translate(CAT_CX, CAT_CY);
+      const sd = (id === 'fold' ? 100 : id === 'tux' ? 300 : 500) + boilFrame * 37;
+      const ink = '#191b22';
+
+      if (id === 'fold') {
+        // ===== LEFT: Cozy Grey-Blue Scottish Fold Loaf (Reference Indie Picture-Book Style) =====
+        // Soft curved grey tail tucked to left
+        crayonBlob(c, [
+          [-26, 22], [-39, 25], [-47, 17], [-43, 9], [-35, 14], [-25, 14]
+        ], '#6c7482', ink, 3.0, sd + 1);
+
+        // One seamless squishy asymmetric pear-loaf body (NO rigid snowman circles!)
+        crayonBlob(c, [
+          [-30, 23], [-33, 6], [-27, -12], [-18, -22], [1, -24],
+          [19, -20], [27, -6], [28, 12], [23, 25], [1, 28], [-22, 27]
+        ], '#767f8f', ink, 3.1, sd + 2);
+
+        // Subtle lighter matte belly tint (no sharp border)
+        crayonBlob(c, [
+          [-13, 19], [-12, 5], [2, 3], [15, 7], [14, 21], [0, 24]
+        ], '#8791a2', null, 0, sd + 3);
+
+        // Adorable flat folded ears hugging close along the top-sides of the round head!
+        crayonBlob(c, [
+          [-24, -13], [-25, -21], [-17, -25], [-9, -23], [-15, -18]
+        ], '#656e7e', ink, 2.7, sd + 4);
+        crayonBlob(c, [
+          [24, -13], [25, -21], [17, -25], [9, -23], [15, -18]
+        ], '#656e7e', ink, 2.7, sd + 5);
+
+        // Tiny soft head crease / fold tuft marks
+        crayonLine(c, -4, -20, -3, -17, '#4e5666', 1.6, sd + 6);
+        crayonLine(c, 1, -21, 1, -17.5, '#4e5666', 1.6, sd + 7);
+        crayonLine(c, 5.5, -20, 4.5, -17, '#4e5666', 1.6, sd + 8);
+
+        // Minimalist adorable face (placed slightly high, gazing softly up-right!)
+        const fx = 2, fy = -8;
+        drawMinimalFace(c, fx, fy, {
+          mood,
+          eyeColor: '#d98f32',
+          ink,
+          noseColor: '#3a414e',
+          whiskerColor: ink,
+          seed: sd + 10,
+          deadpanType: 'flat'
+        });
+
+        // Subtle matte collar line + tiny signature apple-green bell!
+        crayonStrokePoly(c, sampleSpline([[-11, 7], [1, 10.5], [13, 7]], false, 6), '#3c4657', 2.2, sd + 20, false);
+        crayonBlob(c, [
+          [-3.2, 11.5], [1.2, 9.2], [5.4, 11.8], [4.2, 16.5], [-0.5, 17.5], [-4.2, 15.2]
+        ], '#76d458', ink, 2.3, sd + 21);
+
+        // Stubby little loaf feet (or cute raised right paw!)
+        crayonBlob(c, [
+          [-14, 24], [-15, 31], [-7, 32], [-5, 25]
+        ], '#767f8f', ink, 2.8, sd + 24);
+        if (pawRaised) {
+          crayonBlob(c, [
+            [14, 12], [23, 2], [30, 5], [27, 15], [17, 20]
+          ], '#767f8f', ink, 2.8, sd + 25);
+          // Tiny paw pad dot
+          c.fillStyle = '#535c6b';
+          c.beginPath(); c.arc(24.5, 8, 2.2, 0, Math.PI * 2); c.fill();
+        } else {
+          crayonBlob(c, [
+            [7, 25], [6, 32], [15, 31], [15, 24]
+          ], '#767f8f', ink, 2.8, sd + 26);
+        }
+      }
+
+      else if (id === 'tux') {
+        // ===== CENTER: Ultra-Chubby Black & White Tuxedo Loaf (Direct cousin of reference black cat!) =====
+        // Thick black tail curving up on the right
+        crayonBlob(c, [
+          [28, 22], [43, 22], [47, 10], [41, 4], [35, 11], [27, 14]
+        ], '#1c1e24', ink, 3.0, sd + 1);
+
+        // Glorious extra-wide squishy black loaf body (seamless head + chunky shoulders!)
+        crayonBlob(c, [
+          [-34, 24], [-37, 6], [-30, -13], [-22, -23], [-18, -33], [-8, -26],
+          [0, -27], [9, -26], [19, -33], [22, -22], [31, -11], [36, 7],
+          [32, 25], [2, 29], [-24, 28]
+        ], '#1c1e24', ink, 3.2, sd + 2);
+
+        // Subtle cool-indigo charcoal rim on upper back so black loaf pops cleanly off midnight sky!
+        crayonStrokePoly(c, sampleSpline([
+          [-33, 12], [-30, -11], [-22, -23], [-18, -33], [-8, -26],
+          [0, -27], [9, -26], [19, -33], [22, -22], [31, -11], [34, 12]
+        ], false, 8), 'rgba(138, 174, 224, 0.34)', 1.7, sd + 99, false);
+
+        // Iconic big cream-white rounded lower face / chin (just like the reference's black cat!)
+        crayonBlob(c, [
+          [-21, -7], [-8, -11], [0, -14], [8, -11], [21, -7],
+          [19, 3], [0, 6], [-19, 3]
+        ], '#f1eee5', null, 0, sd + 3);
+
+        // Plush cream-white chest bib blending softly down
+        crayonBlob(c, [
+          [-16, 4], [0, 1], [16, 4], [19, 24], [0, 27], [-19, 24]
+        ], '#f1eee5', null, 0, sd + 4);
+
+        // Minimalist adorable face on black cat!
+        const fx = 0, fy = -15.5;
+        drawMinimalFace(c, fx, fy, {
+          mood,
+          eyeColor: '#e8b946',
+          ink: '#f1eee5', // light eyes/whiskers on dark fur just like reference!
+          mouthInk: '#1c1e24', // dark mouth on cream-white chin!
+          noseColor: '#ea9aa8',
+          whiskerColor: '#f1eee5',
+          seed: sd + 10,
+          onDark: true,
+          deadpanType: 'cozy'
+        });
+
+        // Two stubby little cream-white socks ("white paws")!
+        crayonBlob(c, [
+          [-17, 23], [-19, 32], [-8, 33], [-7, 24]
+        ], '#f1eee5', ink, 2.8, sd + 24);
+        if (pawRaised) {
+          crayonBlob(c, [
+            [15, 11], [25, -1], [33, 3], [29, 14], [19, 19]
+          ], '#f1eee5', ink, 2.8, sd + 25);
+          c.fillStyle = '#ea9aa8';
+          c.beginPath(); c.arc(27, 6.5, 2.2, 0, Math.PI * 2); c.fill();
+        } else {
+          crayonBlob(c, [
+            [7, 24], [8, 33], [19, 32], [17, 23]
+          ], '#f1eee5', ink, 2.8, sd + 26);
+        }
+      }
+
+      else if (id === 'white') {
+        // ===== RIGHT: Snowy White Silver-Shaded Loaf (Direct cousin of reference white cat!) =====
+        // Cute stubby tail curving right
+        crayonBlob(c, [
+          [23, 21], [36, 22], [41, 10], [35, 5], [30, 13], [22, 14]
+        ], '#f3f1ea', ink, 3.0, sd + 1);
+
+        // Soft cloud-like squishy white body slightly tilted 3/4 toward center!
+        crayonBlob(c, [
+          [-26, 23], [-29, 7], [-24, -10], [-19, -22], [-17, -34], [-6, -25],
+          [3, -26], [11, -24], [19, -34], [21, -20], [27, -4], [28, 14],
+          [22, 26], [-2, 28], [-21, 26]
+        ], '#f3f1ea', ink, 3.1, sd + 2);
+
+        // Whisper-soft silver-shaded forehead dashes (3 tiny crayon ticks)
+        crayonLine(c, -4, -22, -3, -18.5, '#a8b3c2', 1.7, sd + 6);
+        crayonLine(c, 0.5, -23, 0.5, -19, '#a8b3c2', 1.7, sd + 7);
+        crayonLine(c, 5, -22, 4, -18.5, '#a8b3c2', 1.7, sd + 8);
+
+        // Minimalist adorable face (gazing slightly up-left; pokes into EXACT reference furrowed-brow deadpan!)
+        const fx = -2, fy = -9;
+        drawMinimalFace(c, fx, fy, {
+          mood,
+          eyeColor: '#69bdb9',
+          ink,
+          noseColor: '#d4827e',
+          whiskerColor: ink,
+          seed: sd + 10,
+          deadpanType: 'grumpyWhite'
+        });
+
+        // Signature matte crimson-red collar + tiny matte yellow bell (crayon outline, zero plastic gloss!)
+        crayonStrokePoly(c, sampleSpline([[-14, 6], [-1, 10.5], [13, 6.5]], false, 6), ink, 5.2, sd + 20, false);
+        crayonStrokePoly(c, sampleSpline([[-14, 6], [-1, 10.5], [13, 6.5]], false, 6), '#cf3f4b', 2.8, sd + 21, false);
+        crayonBlob(c, [
+          [-4.5, 11.5], [-0.2, 9.5], [4.2, 11.8], [3.2, 16.8], [-1.5, 17.5], [-5.2, 15]
+        ], '#f0c23c', ink, 2.3, sd + 22);
+
+        // Stubby little snowy feet (left paw lifts up toward center sky!)
+        if (pawRaised) {
+          crayonBlob(c, [
+            [-17, 11], [-27, -2], [-34, 2], [-30, 14], [-20, 19]
+          ], '#f3f1ea', ink, 2.8, sd + 24);
+          // Cute tiny pink paw pad + beans
+          c.fillStyle = '#e59aa6';
+          c.beginPath(); c.arc(-28.5, 6, 2.1, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(-31, 2.5, 0.9, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(-28, 1.5, 0.9, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(-25.5, 3, 0.9, 0, Math.PI * 2); c.fill();
+        } else {
+          crayonBlob(c, [
+            [-15, 24], [-15, 31], [-6, 32], [-6, 24]
+          ], '#f3f1ea', ink, 2.8, sd + 25);
+        }
+        crayonBlob(c, [
+          [7, 24], [7, 32], [16, 31], [15, 24]
+        ], '#f3f1ea', ink, 2.8, sd + 26);
+      }
+
+      // Soft internal risograph paper speckle directly on the cat sprite!
+      c.save();
+      c.globalCompositeOperation = 'source-atop';
+      const r2 = mulberry32(sd + 555);
+      for (let i = 0; i < 220; i++) {
+        const px = (r2() - 0.5) * 110;
+        const py = (r2() - 0.5) * 95;
+        c.fillStyle = r2() > 0.5 ? 'rgba(255,252,245,0.08)' : 'rgba(18,20,28,0.08)';
+        c.fillRect(px, py, 1.5, 1.5);
+      }
+      c.restore();
+
+      return off;
+    }
+
+    // Minimalist editorial indie picture-book face (6 expressive moods + idle + blink!)
+    const POKE_MOODS = ['grumpy', 'happy', 'blep', 'starry', 'chill', 'surprised'];
+    const MOOD_MARKS = {
+      grumpy: '✦',
+      happy: '♪',
+      blep: '✿',
+      starry: '★',
+      chill: '~',
+      surprised: '!'
+    };
+
+    function drawMinimalFace(c, fx, fy, o) {
+      const { mood, eyeColor, ink, mouthInk, noseColor, whiskerColor, seed, onDark } = o;
+      const mInk = mouthInk || ink;
+
+      // Soft picture-book rosy cheek blush on happy / blep / starry moods
+      if (mood === 'happy' || mood === 'blep' || mood === 'starry') {
+        c.fillStyle = onDark ? 'rgba(244, 148, 166, 0.36)' : 'rgba(240, 142, 160, 0.42)';
+        c.beginPath(); c.ellipse(fx - 12.2, fy + 4.4, 3.6, 2.2, 0, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.ellipse(fx + 12.2, fy + 4.4, 3.6, 2.2, 0, 0, Math.PI * 2); c.fill();
+      }
+
+      if (mood === 'grumpy') {
+        // Iconic furrowed-brow tiny-dot deadpan face from the reference white cat!
+        crayonLine(c, fx - 10.5, fy - 3.6, fx - 2.2, fy - 1.4, ink, 2.0, seed + 1);
+        crayonLine(c, fx + 10.5, fy - 3.6, fx + 2.2, fy - 1.4, ink, 2.0, seed + 2);
+        c.fillStyle = ink;
+        c.beginPath(); c.arc(fx - 6.2, fy + 1.5, 1.75, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(fx + 6.2, fy + 1.5, 1.75, 0, Math.PI * 2); c.fill();
+      } else if (mood === 'chill') {
+        // Chill horizontal '- -' unbothered eyes from reference!
+        crayonLine(c, fx - 10.5, fy, fx - 4.3, fy, ink, 2.1, seed + 1);
+        crayonLine(c, fx + 4.3, fy, fx + 10.5, fy, ink, 2.1, seed + 2);
+      } else if (mood === 'happy' || mood === 'blink') {
+        // Cozy '^ ^' happy squint!
+        crayonStrokePoly(c, sampleSpline([[fx - 10.5, fy + 1.2], [fx - 7.5, fy - 2.4], [fx - 4.5, fy + 1.2]], false, 4), ink, 2.0, seed + 3, false);
+        crayonStrokePoly(c, sampleSpline([[fx + 4.5, fy + 1.2], [fx + 7.5, fy - 2.4], [fx + 10.5, fy + 1.2]], false, 4), ink, 2.0, seed + 4, false);
+      } else if (mood === 'starry') {
+        // Sparkling '✦ ✦' starry eyes admiring fireworks!
+        const starCol = onDark ? '#ffe89c' : '#e0a526';
+        [fx - 7.5, fx + 7.5].forEach((ex, i) => {
+          crayonLine(c, ex - 3.6, fy, ex + 3.6, fy, starCol, 1.7, seed + 15 + i);
+          crayonLine(c, ex, fy - 3.8, ex, fy + 3.8, starCol, 1.7, seed + 17 + i);
+          c.fillStyle = '#fff9df';
+          c.beginPath(); c.arc(ex, fy, 1.35, 0, Math.PI * 2); c.fill();
+        });
+      } else if (mood === 'blep') {
+        // Playful cheeky wink + cute dot eye!
+        crayonStrokePoly(c, sampleSpline([[fx - 10.2, fy - 1.2], [fx - 6.8, fy + 0.6], [fx - 10.0, fy + 2.4]], false, 3), ink, 1.9, seed + 21, false);
+        c.fillStyle = ink;
+        c.beginPath(); c.arc(fx + 7.4, fy + 0.2, 2.25, 0, Math.PI * 2); c.fill();
+      } else if (mood === 'surprised') {
+        // Cute round startled 'o o' eyes!
+        [fx - 7.6, fx + 7.6].forEach((ex) => {
+          c.fillStyle = onDark ? '#f5f2ea' : '#ffffff';
+          c.strokeStyle = ink;
+          c.lineWidth = 1.65;
+          c.beginPath(); c.arc(ex, fy - 0.3, 3.2, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.fillStyle = '#181a20';
+          c.beginPath(); c.arc(ex, fy - 0.3, 1.15, 0, Math.PI * 2); c.fill();
+        });
+      } else {
+        // Default: Small, super charming minimal bead eyes (tinted subtly with each real cat's eye color)
+        [fx - 7.4, fx + 7.4].forEach((ex) => {
+          c.fillStyle = eyeColor;
+          c.beginPath();
+          c.arc(ex, fy, 2.45, 0, Math.PI * 2);
+          c.fill();
+          if (!onDark) {
+            c.strokeStyle = ink;
+            c.lineWidth = 1.05;
+            c.stroke();
+          }
+          c.fillStyle = '#181a20';
+          c.beginPath();
+          c.arc(ex, fy - 0.4, 1.25, 0, Math.PI * 2);
+          c.fill();
+        });
+      }
+
+      // Tiny minimal nose & mood-matched mouth
+      const ny = fy + (onDark ? 6.5 : 5.2);
+      c.fillStyle = noseColor;
+      c.beginPath();
+      c.ellipse(fx, ny, 2.0, 1.4, 0, 0, Math.PI * 2);
+      c.fill();
+
+      if (mood === 'grumpy' || mood === 'chill') {
+        // Tiny flat deadpan mouth dash
+        crayonLine(c, fx - 2.6, ny + 3.6, fx + 2.6, ny + 3.6, mInk, 1.7, seed + 5);
+      } else if (mood === 'surprised' || mood === 'starry') {
+        // Cute tiny 'o' mouth of awe!
+        c.fillStyle = '#e895a2';
+        c.strokeStyle = mInk;
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.ellipse(fx, ny + 4.0, 2.1, 2.5, 0, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+      } else if (mood === 'blep') {
+        // Adorable tiny pink blep tongue sticking out!
+        crayonStrokePoly(c, sampleSpline([
+          [fx - 3.6, ny + 2.3], [fx - 1.7, ny + 4.2], [fx, ny + 2.1], [fx + 1.7, ny + 4.2], [fx + 3.6, ny + 2.3]
+        ], false, 3), mInk, 1.65, seed + 6, false);
+        c.fillStyle = '#f08fa0';
+        c.strokeStyle = mInk;
+        c.lineWidth = 1.35;
+        c.beginPath();
+        c.ellipse(fx + 0.4, ny + 5.2, 2.2, 2.7, 0.1, 0, Math.PI);
+        c.fill();
+        c.stroke();
+      } else {
+        // Tiny soft 'w' smile
+        crayonStrokePoly(c, sampleSpline([
+          [fx - 3.6, ny + 2.4], [fx - 1.7, ny + 4.4], [fx, ny + 2.2], [fx + 1.7, ny + 4.4], [fx + 3.6, ny + 2.4]
+        ], false, 3), mInk, 1.65, seed + 6, false);
+      }
+
+      // Short crooked 2-dash picture-book whiskers
+      const wy = fy + (onDark ? 2.5 : 4.8);
+      const wxIn = onDark ? 13.5 : 12;
+      const wxOut = onDark ? 22 : 19.5;
+      crayonLine(c, fx - wxIn, wy - 1.2, fx - wxOut, wy - 2.5, whiskerColor, 1.65, seed + 7);
+      crayonLine(c, fx - wxIn, wy + 2.2, fx - wxOut, wy + 3.2, whiskerColor, 1.65, seed + 8);
+      crayonLine(c, fx + wxIn, wy - 1.2, fx + wxOut, wy - 2.5, whiskerColor, 1.65, seed + 9);
+      crayonLine(c, fx + wxIn, wy + 2.2, fx + wxOut, wy + 3.2, whiskerColor, 1.65, seed + 10);
+    }
+
+    function initCatSprites() {
+      const ids = ['fold', 'tux', 'white'];
+      const moods = ['idle', 'blink', ...POKE_MOODS];
+      ids.forEach(id => {
+        catSprites[id] = {};
+        moods.forEach(mood => {
+          catSprites[id][mood] = [
+            bakeSingleCat(id, mood, false, 0),
+            bakeSingleCat(id, mood, false, 1)
+          ];
+        });
+        catSprites[id].paw = [
+          bakeSingleCat(id, 'happy', true, 0),
+          bakeSingleCat(id, 'happy', true, 1)
+        ];
+      });
+    }
+    initCatSprites();
+
+    // Background stars, snowflakes & occasional subtle shooting star
+    let stars = [];
+    let snow = [];
+    const bgMeteors = [];
+
+    function initEnvironment() {
+      const starCount = Math.min(115, Math.max(68, Math.floor((W * H) / 4800)));
+      stars = Array.from({ length: starCount }, (_, i) => ({
+        x: Math.random() * W,
+        y: Math.random() * roofY * 0.94,
+        r: Math.random() * 1.35 + 0.45,
+        cross: i % 8 === 0,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.7 + Math.random() * 1.6,
+        warm: i % 11 === 0
+      }));
+
+      const snowCount = Math.min(54, Math.max(30, Math.floor((W * H) / 9500)));
+      snow = Array.from({ length: snowCount }, (_, i) => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 1.85 + 0.7,
+        crystal: i % 9 === 0,
+        rot: Math.random() * Math.PI,
+        rotSpd: (Math.random() - 0.5) * 0.6,
+        vy: 12 + Math.random() * 18,
+        vx: -4 + Math.random() * 8,
+        a: 0.22 + Math.random() * 0.36
+      }));
+    }
+
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(W * DPR);
+      canvas.height = Math.floor(H * DPR);
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      grainPattern = ctx.createPattern(grainTile, 'repeat');
+
+      const ref = Math.min(W, H * 0.58);
+      catScale = Math.max(0.88, Math.min(1.36, ref / 315));
+      catSpread = Math.min(W * 0.315, 118 * catScale);
+      roofY = H - Math.max(88, Math.min(138, H * 0.148));
+
+      initEnvironment();
+      updateCatPositions();
+      sampleHappy2027Points();
+    }
+
+    // ================= Three Cats State & Positions =================
+    const cats = [
+      {
+        id: 'fold',
+        idx: 0,
+        x: 0, y: 0,
+        scaleMul: 0.96,
+        paw: 0,
+        bounce: 0,
+        pokeTimer: 0,
+        pokeMoodIdx: 3, // First poke -> chill ('- -'), then surprised, grumpy, happy, blep, starry
+        bellSwing: 0,
+        bellVel: 0,
+        earTwitch: 0,
+        blinkTimer: 2.2,
+        blinking: 0,
+        palette: ['#9beee0', '#f6f8ff', '#ffe7a0', '#8ecfff']
+      },
+      {
+        id: 'tux',
+        idx: 1,
+        x: 0, y: 0,
+        scaleMul: 1.05,
+        paw: 0,
+        bounce: 0,
+        pokeTimer: 0,
+        pokeMoodIdx: 0, // First poke -> happy ('^ ^'), then blep, starry, chill, surprised, grumpy
+        bellSwing: 0,
+        bellVel: 0,
+        earTwitch: 0,
+        blinkTimer: 3.4,
+        blinking: 0,
+        palette: ['#ffe6a3', '#ffffff', '#b0dcff', '#ffd996']
+      },
+      {
+        id: 'white',
+        idx: 2,
+        x: 0, y: 0,
+        scaleMul: 0.97,
+        paw: 0,
+        bounce: 0,
+        pokeTimer: 0,
+        pokeMoodIdx: 5, // First poke -> grumpy (reference deadpan!), then happy, blep, starry, chill, surprised
+        bellSwing: 0,
+        bellVel: 0,
+        earTwitch: 0,
+        blinkTimer: 1.6,
+        blinking: 0,
+        palette: ['#9edaff', '#ffffff', '#d8efff', '#ffebb3']
+      }
+    ];
+
+    const floatingMarks = []; // tiny sparkles / notes popping above poked cats
+
+    function updateCatPositions() {
+      const cx = W * 0.5;
+      cats[0].x = cx - catSpread;
+      cats[0].y = roofY - 24 * catScale;
+      cats[1].x = cx;
+      cats[1].y = roofY - 25 * catScale;
+      cats[2].x = cx + catSpread;
+      cats[2].y = roofY - 24 * catScale;
+    }
+
+    // ================= Scene State Machine =================
+    // 'ready' -> 'burning' -> 'ascending' -> 'fireworks'
+    let sceneState = 'ready';
+    let burnTime = 0;
+    const BURN_DURATION = 10.2;
+
+    // Sparkler physics (hanging cord pendulum)
+    const sparkler = {
+      angle: 0.02,
+      angVel: 0,
+      tipX: 0,
+      tipY: 0,
+      crackleCooldown: 0,
+      cordLen() { return Math.min(H * 0.37, 295); }
+    };
+
+    const sparkParticles = [];
+    const rockets = [];
+    const fwParticles = [];
+    const brushTrail = [];
+    let finaleMeteor = null;
+
+    // Happy 2027 Stardust Text System
+    let happyTargets = [];
+    let happyParticles = [];
+    let happyState = 'idle'; // 'idle' | 'forming' | 'holding' | 'dispersing'
+    let happyTimer = 0;
+    let fireworksLaunched = 0;
+    let nextCatIdx = 2; // Start with snowy white cat waving paw first!
+    let skyHintShown = false;
+
+    // Curated Cosmic Micro-Poems & Light Blessings (Shuffled without repeats)
+    const QUOTE_POOL = [
+      ['地球又认真绕了太阳一圈', '2027 准时抵达'],
+      ['今晚的星光出发于很久以前', '刚好落在你抬头的时候'],
+      ['如果宇宙正在膨胀', '愿你的好奇心也是'],
+      ['2027，继续保持你的奇思妙想'],
+      ['少一点无聊的事', '多一点让你眼睛发亮的瞬间'],
+      ['祝你在 2027', '有奔赴远方的兴致', '也有安心发呆的下午'],
+      ['不用急着找到所有答案', '2027 会慢慢把有趣的问题递给你'],
+      ['新的一年，也请理直气壮地', '把时间浪费在喜欢的事情上'],
+      ['2027，继续对世界保持一点', '聪明的天真'],
+      ['小小的宇宙', '装下你大大的好奇']
+    ];
+    let quoteDeck = [];
+    let activeQuote = null;
+    let quoteMotes = [];
+    let burstsSinceQuote = 1; // Trigger first quote on the 2nd firework burst after Happy 2027 clears
+
+    function nextQuoteLines() {
+      if (!quoteDeck.length) {
+        quoteDeck = QUOTE_POOL.slice();
+        for (let i = quoteDeck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [quoteDeck[i], quoteDeck[j]] = [quoteDeck[j], quoteDeck[i]];
+        }
+      }
+      return quoteDeck.pop();
+    }
+
+    function triggerRandomQuote() {
+      const lines = nextQuoteLines();
+      activeQuote = {
+        lines,
+        age: 0,
+        fadeIn: 0.95,
+        hold: 3.7,
+        fadeOut: 1.35,
+        dissolved: false
+      };
+      // Spawn delicate stardust motes around the quote
+      const baseY = Math.max(H * 0.22, 132);
+      for (let i = 0; i < 16; i++) {
+        quoteMotes.push({
+          x: W * 0.5 + (Math.random() - 0.5) * Math.min(260, W * 0.68),
+          y: baseY + (Math.random() - 0.5) * 56,
+          vx: (Math.random() - 0.5) * 12,
+          vy: -6 - Math.random() * 14,
+          r: 0.9 + Math.random() * 1.25,
+          life: 0,
+          maxLife: 1.6 + Math.random() * 1.4,
+          warm: Math.random() < 0.4
+        });
+      }
+    }
+
+    function sampleHappy2027Points() {
+      const offW = Math.min(360, Math.floor(W * 0.88));
+      const offH = 170;
+      const off = document.createElement('canvas');
+      off.width = offW;
+      off.height = offH;
+      const octx = off.getContext('2d');
+      octx.clearRect(0, 0, offW, offH);
+      octx.fillStyle = '#ffffff';
+      octx.textAlign = 'center';
+      octx.textBaseline = 'middle';
+
+      const f1 = Math.max(38, Math.min(54, offW * 0.15));
+      const f2 = Math.max(48, Math.min(68, offW * 0.19));
+      octx.font = `italic 500 ${f1}px Georgia, "Times New Roman", serif`;
+      octx.fillText('Happy', offW / 2, offH * 0.30);
+      octx.font = `500 ${f2}px Georgia, "Times New Roman", serif`;
+      octx.fillText('2027', offW / 2, offH * 0.72);
+
+      const data = octx.getImageData(0, 0, offW, offH).data;
+      const step = 2;
+      const pts = [];
+      const offsetX = (W - offW) / 2;
+      const offsetY = Math.max(H * 0.135, 70);
+
+      for (let y = 0; y < offH; y += step) {
+        for (let x = 0; x < offW; x += step) {
+          if (data[(y * offW + x) * 4 + 3] > 95 && Math.random() < 0.86) {
+            pts.push({
+              tx: offsetX + x + (Math.random() - 0.5) * 1.1,
+              ty: offsetY + y + (Math.random() - 0.5) * 1.1,
+              warm: Math.random() < 0.45,
+              r: Math.random() * 1.35 + 0.75,
+              phase: Math.random() * Math.PI * 2
+            });
+          }
+        }
+      }
+      // Keep particle budget crisp & legible on all phones
+      if (pts.length > 1050) {
+        for (let i = pts.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pts[i], pts[j]] = [pts[j], pts[i]];
+        }
+        pts.length = 1050;
+      }
+      happyTargets = pts;
+    }
+
+    function triggerHappy2027(originX, originY) {
+      if (!happyTargets.length) sampleHappy2027Points();
+      happyParticles = happyTargets.map(pt => {
+        const ang = Math.random() * Math.PI * 2;
+        const spread = Math.random() * 16;
+        return {
+          x: originX + Math.cos(ang) * spread,
+          y: originY + Math.sin(ang) * spread,
+          tx: pt.tx,
+          ty: pt.ty,
+          vx: (Math.random() - 0.5) * 40,
+          vy: (Math.random() - 0.5) * 40,
+          r: pt.r,
+          warm: pt.warm,
+          phase: pt.phase,
+          alpha: 0,
+          disperseVx: (Math.random() - 0.5) * 24,
+          disperseVy: 10 + Math.random() * 22
+        };
+      });
+      happyState = 'forming';
+      happyTimer = 0;
+      Sound.playReveal2027();
+
+      // Gentle halo burst at reveal center
+      for (let i = 0; i < 42; i++) {
+        const a = (i / 42) * Math.PI * 2;
+        const spd = 28 + Math.random() * 88;
+        fwParticles.push({
+          x: originX, y: originY,
+          vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+          life: 0, maxLife: 1.5 + Math.random() * 0.6,
+          color: i % 2 === 0 ? '#d8eeff' : '#fff0c2',
+          r: 1.2 + Math.random() * 0.9,
+          drag: 0.955, grav: 16
+        });
+      }
+    }
+
+    function showHint(text, autoFadeMs = 0) {
+      hintTextEl.textContent = text;
+      hintEl.classList.remove('hidden');
+      if (autoFadeMs > 0) {
+        setTimeout(() => {
+          if (hintTextEl.textContent === text) {
+            hintEl.classList.add('hidden');
+          }
+        }, autoFadeMs);
+      }
+    }
+
+    function hideHint() {
+      hintEl.classList.add('hidden');
+    }
+
+    function resetToSparkler() {
+      sceneState = 'ready';
+      burnTime = 0;
+      sparkler.angle = 0.05;
+      sparkler.angVel = -0.25;
+      sparkParticles.length = 0;
+      finaleMeteor = null;
+      happyState = 'idle';
+      happyParticles.length = 0;
+      activeQuote = null;
+      quoteMotes.length = 0;
+      burstsSinceQuote = 1;
+      hintEl.style.top = '50%';
+      showHint('轻划点燃');
+    }
+
+    function igniteSparkler() {
+      if (sceneState !== 'ready') return;
+      sceneState = 'burning';
+      burnTime = 0;
+      sparkler.angVel += (Math.random() > 0.5 ? 1 : -1) * 0.35;
+      hideHint();
+      Sound.playIgnite();
+
+      // Immediate celebratory first burst of sparks
+      for (let i = 0; i < 16; i++) {
+        spawnSparklerNeedle(sparkler.tipX, sparkler.tipY, 1.15);
+      }
+      cats.forEach(c => { c.earTwitch = 1; });
+    }
+
+    // ================= Sparkler Pine-Needle Physics =================
+    function spawnSparklerNeedle(ox, oy, intensity = 1) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = (120 + Math.random() * 195) * intensity;
+      const warm = Math.random() < 0.52;
+      sparkParticles.push({
+        x: ox,
+        y: oy,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd - 12,
+        life: 0,
+        maxLife: 0.42 + Math.random() * 0.36,
+        canBranch: Math.random() < 0.78 * intensity,
+        branched: false,
+        warm,
+        width: 1.75,
+        trail: [{ x: ox, y: oy }]
+      });
+    }
+
+    // ================= Fireworks Launch & Easter Eggs =================
+    function launchFirework(tx, ty) {
+      const cat = cats[nextCatIdx % 3];
+      nextCatIdx++;
+      fireworksLaunched++;
+
+      cat.paw = 1;
+      cat.bounce = 1;
+      cat.bellVel += (Math.random() > 0.5 ? 1 : -1) * 9;
+      Sound.playLaunch();
+
+      // Choose special shape periodically!
+      let shape = 'willow';
+      if (fireworksLaunched % 10 === 0 && happyState === 'idle' && !activeQuote) {
+        shape = 'happy2027';
+      } else if (fireworksLaunched % 4 === 0) {
+        const specials = ['saturn', 'crescent', 'cathead'];
+        shape = specials[Math.floor(fireworksLaunched / 4) % specials.length];
+      } else if (fireworksLaunched % 2 === 0) {
+        shape = 'double';
+      }
+
+      const pawOffsetX = cat.id === 'fold' ? 12 * catScale : cat.id === 'white' ? -14 * catScale : 14 * catScale;
+      const sx = cat.x + pawOffsetX;
+      const sy = cat.y + 4 * catScale;
+
+      rockets.push({
+        sx, sy,
+        tx, ty,
+        cx: (sx + tx) * 0.5 + (Math.random() - 0.5) * 60,
+        cy: Math.min(sy, ty) - 30 - Math.random() * 30,
+        p: 0,
+        dur: 0.58 + Math.random() * 0.16,
+        cat,
+        shape,
+        trail: []
+      });
+    }
+
+    const bloomFlashes = [];
+
+    function pushFwParticle(p) {
+      p.trail = [{ x: p.x, y: p.y }];
+      fwParticles.push(p);
+    }
+
+    function explodeFirework(x, y, cat, shape) {
+      const pal = cat.palette;
+
+      if (shape === 'happy2027') {
+        triggerHappy2027(x, y);
+        return;
+      }
+
+      const isSpecial = shape === 'saturn' || shape === 'crescent' || shape === 'cathead';
+      Sound.playFireworkBloom(cat.idx, isSpecial);
+      bloomFlashes.push({ x, y, life: 0, maxLife: 0.55, color: pal[0], radius: isSpecial ? 115 : 95 });
+
+      // Gently reveal a random short poem or blessing every 2-3 fireworks (never overlapping Happy 2027)
+      if (happyState === 'idle' && !activeQuote) {
+        burstsSinceQuote++;
+        if (burstsSinceQuote >= 2) {
+          burstsSinceQuote = Math.random() < 0.55 ? 0 : -1;
+          triggerRandomQuote();
+        }
+      }
+
+      if (shape === 'saturn') {
+        // Core sphere
+        for (let i = 0; i < 40; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const spd = 16 + Math.random() * 44;
+          pushFwParticle({
+            x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+            life: 0, maxLife: 1.85 + Math.random() * 0.45,
+            color: pal[0], r: 1.8, drag: 0.962, grav: 11
+          });
+        }
+        // Tilted luminous Saturn ring
+        const tilt = -0.34;
+        for (let i = 0; i < 64; i++) {
+          const th = (i / 64) * Math.PI * 2;
+          const rx = Math.cos(th) * 112;
+          const ry = Math.sin(th) * 32;
+          pushFwParticle({
+            x, y,
+            vx: rx * Math.cos(tilt) - ry * Math.sin(tilt),
+            vy: rx * Math.sin(tilt) + ry * Math.cos(tilt),
+            life: 0, maxLife: 2.0 + Math.random() * 0.45,
+            color: i % 3 === 0 ? '#fff2c2' : '#d9f0ff',
+            r: 1.75, drag: 0.962, grav: 9
+          });
+        }
+        return;
+      }
+
+      if (shape === 'crescent') {
+        // Poetic stardust crescent moon
+        for (let i = 0; i < 64; i++) {
+          const u = (i / 63) * Math.PI * 1.45 - Math.PI * 0.72;
+          const outerX = Math.cos(u) * 86;
+          const outerY = Math.sin(u) * 86;
+          pushFwParticle({
+            x, y, vx: outerX, vy: outerY,
+            life: 0, maxLife: 1.9 + Math.random() * 0.45,
+            color: '#fff1bf', r: 1.8, drag: 0.964, grav: 10
+          });
+          if (i % 2 === 0) {
+            const innerX = Math.cos(u) * 62 + 26;
+            const innerY = Math.sin(u) * 63;
+            pushFwParticle({
+              x, y, vx: innerX, vy: innerY,
+              life: 0, maxLife: 1.75 + Math.random() * 0.4,
+              color: '#cfeaff', r: 1.55, drag: 0.964, grav: 10
+            });
+          }
+        }
+        return;
+      }
+
+      if (shape === 'cathead') {
+        // Cute minimalist cat-head outline burst!
+        const outline = [];
+        for (let i = 0; i < 72; i++) {
+          const a = (i / 72) * Math.PI * 2;
+          let r = 70;
+          const dLeft = Math.abs(Math.atan2(Math.sin(a + 2.25), Math.cos(a + 2.25)));
+          const dRight = Math.abs(Math.atan2(Math.sin(a + 0.89), Math.cos(a + 0.89)));
+          if (dLeft < 0.34) r += (1 - dLeft / 0.34) * 42;
+          if (dRight < 0.34) r += (1 - dRight / 0.34) * 42;
+          outline.push({ vx: Math.cos(a) * r, vy: Math.sin(a) * r * 0.9 });
+        }
+        outline.forEach((pt, idx) => {
+          pushFwParticle({
+            x, y, vx: pt.vx, vy: pt.vy,
+            life: 0, maxLife: 1.95 + Math.random() * 0.4,
+            color: pal[idx % pal.length], r: 1.75, drag: 0.964, grav: 9
+          });
+        });
+        [[-22, -6], [22, -6]].forEach(([ex, ey]) => {
+          for (let k = 0; k < 5; k++) {
+            pushFwParticle({
+              x, y, vx: ex + (Math.random() - 0.5) * 6, vy: ey + (Math.random() - 0.5) * 6,
+              life: 0, maxLife: 1.8, color: '#fff4c8', r: 1.9, drag: 0.962, grav: 8
+            });
+          }
+        });
+        return;
+      }
+
+      if (shape === 'double') {
+        // Inner luminous ring + outer delicate willow
+        for (let i = 0; i < 34; i++) {
+          const a = (i / 34) * Math.PI * 2;
+          const spd = 55 + Math.random() * 18;
+          pushFwParticle({
+            x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+            life: 0, maxLife: 1.55 + Math.random() * 0.4,
+            color: '#fff3c4', r: 1.65, drag: 0.958, grav: 18
+          });
+        }
+        for (let i = 0; i < 68; i++) {
+          const a = (i / 68) * Math.PI * 2 + (Math.random() - 0.5) * 0.1;
+          const spd = 92 + Math.random() * 68;
+          pushFwParticle({
+            x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+            life: 0, maxLife: 1.9 + Math.random() * 0.65,
+            color: pal[i % pal.length], r: 1.3 + Math.random() * 1.2,
+            drag: 0.958, grav: 28
+          });
+        }
+        return;
+      }
+
+      // Standard delicate willow stardust burst
+      const count = 78;
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.14;
+        const spd = 38 + Math.random() * 124;
+        pushFwParticle({
+          x, y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          life: 0,
+          maxLife: 1.8 + Math.random() * 0.75,
+          color: pal[i % pal.length],
+          r: 1.25 + Math.random() * 1.25,
+          drag: 0.958,
+          grav: 28
+        });
+      }
+    }
+
+    // ================= Drawing: Sky, Snow & Hand-Drawn Rooftop =================
+    function drawBackground(t, dt, ambientLight = 0) {
+      // Deep Cool Starry Night Gradient (#050E24 -> #0B1B40 -> #142B5C)
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+      skyGrad.addColorStop(0, '#050d22');
+      skyGrad.addColorStop(0.52, '#0b1b40');
+      skyGrad.addColorStop(0.84, '#142c5e');
+      skyGrad.addColorStop(1, '#0e2046');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle diagonal starry indigo-mist band
+      const neb = ctx.createRadialGradient(W * 0.72, H * 0.25, 10, W * 0.56, H * 0.34, Math.max(W, H) * 0.65);
+      neb.addColorStop(0, 'rgba(116, 178, 255, 0.11)');
+      neb.addColorStop(0.5, 'rgba(72, 132, 224, 0.05)');
+      neb.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = neb;
+      ctx.fillRect(0, 0, W, H);
+
+      // Hand-drawn twinkling stars
+      for (const s of stars) {
+        const a = 0.28 + 0.62 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+        const col = s.warm ? `rgba(255, 244, 212, ${a})` : `rgba(224, 240, 255, ${a})`;
+        if (s.cross) {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1.15;
+          ctx.lineCap = 'round';
+          const d = s.r * 2.7;
+          ctx.beginPath();
+          ctx.moveTo(s.x - d, s.y); ctx.lineTo(s.x + d, s.y);
+          ctx.moveTo(s.x, s.y - d); ctx.lineTo(s.x, s.y + d);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Rare quiet background shooting star
+      if (Math.random() < dt * 0.11 && bgMeteors.length < 1) {
+        bgMeteors.push({
+          x: W * (0.15 + Math.random() * 0.7),
+          y: H * (0.06 + Math.random() * 0.22),
+          vx: (Math.random() > 0.5 ? 1 : -1) * (170 + Math.random() * 90),
+          vy: 75 + Math.random() * 45,
+          life: 0,
+          maxLife: 0.7
+        });
+      }
+      for (let i = bgMeteors.length - 1; i >= 0; i--) {
+        const m = bgMeteors[i];
+        m.life += dt;
+        m.x += m.vx * dt;
+        m.y += m.vy * dt;
+        const a = Math.sin((m.life / m.maxLife) * Math.PI) * 0.55;
+        if (m.life >= m.maxLife) { bgMeteors.splice(i, 1); continue; }
+        const grad = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 0.16, m.y - m.vy * 0.16);
+        grad.addColorStop(0, `rgba(235, 246, 255, ${a})`);
+        grad.addColorStop(1, 'rgba(235, 246, 255, 0)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(m.x - m.vx * 0.16, m.y - m.vy * 0.16);
+        ctx.stroke();
+      }
+
+      // Gentle drifting chalk snowflakes
+      for (const f of snow) {
+        f.y += f.vy * dt;
+        f.x += (f.vx + Math.sin(t * 0.8 + f.y * 0.02) * 5) * dt;
+        f.rot += f.rotSpd * dt;
+        if (f.y > H + 8) { f.y = -8; f.x = Math.random() * W; }
+        if (f.x < -8) f.x = W + 8;
+        if (f.x > W + 8) f.x = -8;
+
+        if (f.crystal) {
+          ctx.save();
+          ctx.translate(f.x, f.y);
+          ctx.rotate(f.rot);
+          ctx.strokeStyle = `rgba(232, 244, 255, ${f.a * 0.9})`;
+          ctx.lineWidth = 0.95;
+          const sz = f.r * 2.5;
+          for (let k = 0; k < 3; k++) {
+            ctx.rotate(Math.PI / 3);
+            ctx.beginPath();
+            ctx.moveTo(-sz, 0); ctx.lineTo(sz, 0);
+            ctx.stroke();
+          }
+          ctx.restore();
+        } else {
+          ctx.fillStyle = `rgba(238, 246, 255, ${f.a})`;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Subtle hand-drawn stone rooftop ledge (crayon ink edge matching picture-book aesthetic)
+      ctx.save();
+      const roofGrad = ctx.createLinearGradient(0, roofY, 0, H);
+      roofGrad.addColorStop(0, '#273a5e');
+      roofGrad.addColorStop(0.32, '#1a2947');
+      roofGrad.addColorStop(1, '#0e1930');
+      ctx.fillStyle = roofGrad;
+      ctx.beginPath();
+      ctx.moveTo(-6, roofY + 5);
+      ctx.quadraticCurveTo(W * 0.5, roofY - 3, W + 6, roofY + 5);
+      ctx.lineTo(W + 6, H + 6);
+      ctx.lineTo(-6, H + 6);
+      ctx.closePath();
+      ctx.fill();
+
+      // Top parapet stone lip
+      const lipH = Math.max(24, 29 * catScale);
+      ctx.fillStyle = '#30466e';
+      ctx.beginPath();
+      ctx.moveTo(-6, roofY + 5);
+      ctx.quadraticCurveTo(W * 0.5, roofY - 3, W + 6, roofY + 5);
+      ctx.lineTo(W + 6, roofY + lipH + 4);
+      ctx.quadraticCurveTo(W * 0.5, roofY + lipH - 2, -6, roofY + lipH + 4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Soft chalk frost highlight on top edge
+      ctx.strokeStyle = `rgba(226, 238, 252, ${0.32 + ambientLight * 0.22})`;
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.moveTo(-4, roofY + 7);
+      ctx.quadraticCurveTo(W * 0.5, roofY - 1, W + 4, roofY + 7);
+      ctx.stroke();
+
+      // Soft organic ink border & stone seams
+      ctx.strokeStyle = '#181a22';
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-6, roofY + 5);
+      ctx.quadraticCurveTo(W * 0.5, roofY - 3, W + 6, roofY + 5);
+      ctx.moveTo(-6, roofY + lipH + 4);
+      ctx.quadraticCurveTo(W * 0.5, roofY + lipH - 2, W + 6, roofY + lipH + 4);
+      const seamStep = Math.max(76, W / 4.2);
+      for (let sx = seamStep * 0.65; sx < W; sx += seamStep) {
+        ctx.moveTo(sx, roofY + 1);
+        ctx.lineTo(sx - 4, roofY + lipH + 2);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // ================= Drawing: Three Hand-Drawn Risograph Loaf Cats =================
+    function drawPictureBookCat(cat, t, focusX, focusY, glowStrength) {
+      const s = catScale * cat.scaleMul;
+      const breath = Math.sin(t * 1.9 + cat.idx * 1.9) * 0.016;
+      const bounceWave = Math.sin(cat.bounce * Math.PI);
+      const sx = s * (1 - bounceWave * 0.08);
+      const sy = s * (1 + bounceWave * 0.12 + breath);
+      const jumpY = -bounceWave * 10 * s;
+
+      // Subtle authentic 3.5fps indie hand-drawn "line boil"!
+      const boilIdx = Math.floor(t * 3.5 + cat.idx) % 2;
+
+      // Pick sprite state
+      let sprite;
+      if (cat.paw > 0.16) {
+        sprite = catSprites[cat.id].paw[boilIdx];
+      } else if (cat.pokeTimer > 0) {
+        const moodKey = POKE_MOODS[cat.pokeMoodIdx % POKE_MOODS.length];
+        sprite = catSprites[cat.id][moodKey][boilIdx];
+      } else if (cat.blinking > 0) {
+        sprite = catSprites[cat.id].blink[boilIdx];
+      } else {
+        sprite = catSprites[cat.id].idle[boilIdx];
+      }
+
+      // Gentle tilt toward sparkler/fireworks + tiny wobble when poked
+      const tilt = Math.sin(cat.bellSwing * 0.6) * 0.025 + Math.sin(t * 1.1 + cat.idx * 2) * 0.012;
+
+      ctx.save();
+      ctx.translate(cat.x, cat.y + jumpY);
+
+      // Soft rooftop contact shadow
+      ctx.fillStyle = 'rgba(8, 15, 34, 0.36)';
+      ctx.beginPath();
+      ctx.ellipse(0, 30 * s - jumpY * 0.25, 29 * s, 5.5 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.rotate(tilt);
+      ctx.scale(sx, sy);
+
+      // Draw pre-baked crayon-textured cat sprite cleanly centered
+      ctx.drawImage(sprite, -CAT_CX, -CAT_CY, CAT_SPRITE_W, CAT_SPRITE_H);
+
+      // Subtle soft starlight/firework rim glow on upper head when lit
+      if (glowStrength > 0.25) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const g = ctx.createRadialGradient(0, -18, 2, 0, -18, 26);
+        g.addColorStop(0, `rgba(255, 245, 214, ${(glowStrength - 0.2) * 0.16})`);
+        g.addColorStop(1, 'rgba(255, 245, 214, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, -18, 26, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    // ================= Pointer & Motion Interactions =================
+    let isPointerDown = false;
+    let lastPX = 0, lastPY = 0;
+
+    function hitTestCat(px, py) {
+      for (const c of cats) {
+        const rx = 38 * catScale * c.scaleMul;
+        const ry = 44 * catScale * c.scaleMul;
+        const dx = (px - c.x) / rx;
+        const dy = (py - (c.y - 4 * catScale)) / ry;
+        if (dx * dx + dy * dy <= 1.15) return c;
+      }
+      return null;
+    }
+
+    function pokeCat(cat) {
+      cat.bounce = 1;
+      cat.pokeTimer = 2.4;
+      cat.pokeMoodIdx = (cat.pokeMoodIdx + 1) % POKE_MOODS.length;
+      const moodKey = POKE_MOODS[cat.pokeMoodIdx];
+      cat.bellVel += (Math.random() > 0.5 ? 1 : -1) * 14;
+      cat.earTwitch = 1;
+      Sound.playCatBell(cat.idx, cat.pokeMoodIdx);
+
+      floatingMarks.push({
+        x: cat.x + (Math.random() - 0.5) * 18,
+        y: cat.y - 44 * catScale,
+        vy: -26,
+        life: 0,
+        maxLife: 1.3,
+        symbol: MOOD_MARKS[moodKey] || '✦',
+        color: moodKey === 'blep'
+          ? '#ffb4c6'
+          : moodKey === 'starry'
+            ? '#ffe99c'
+            : cat.id === 'fold'
+              ? '#9cf5a4'
+              : cat.id === 'white'
+                ? '#ffe89c'
+                : '#cdeaff'
+      });
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      Sound.init();
+      isPointerDown = true;
+      lastPX = e.clientX;
+      lastPY = e.clientY;
+
+      // Check cat poke first
+      const hit = hitTestCat(e.clientX, e.clientY);
+      if (hit) {
+        pokeCat(hit);
+        return;
+      }
+
+      if (sceneState === 'ready') {
+        // Forgiving: tapping near or on the sparkler lights it immediately; dragging also lights it
+        const d = Math.hypot(e.clientX - sparkler.tipX, e.clientY - sparkler.tipY);
+        if (d < Math.max(95, W * 0.28)) {
+          igniteSparkler();
+        }
+        return;
+      }
+
+      if (sceneState === 'burning') {
+        // Gently nudge sparkler swing if tapped near it
+        const dir = e.clientX < sparkler.tipX ? 1 : -1;
+        sparkler.angVel += dir * 0.35;
+        return;
+      }
+
+      if (sceneState === 'fireworks') {
+        // Launch firework from next cat to tapped sky point!
+        const targetY = Math.min(roofY - 95 * catScale, Math.max(58, e.clientY));
+        launchFirework(e.clientX, targetY);
+        hideHint();
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!isPointerDown) return;
+      e.preventDefault();
+      const vx = e.clientX - lastPX;
+      const vy = e.clientY - lastPY;
+      const speed = Math.hypot(vx, vy);
+
+      // Add delicate chalk stardust trail on finger drag
+      if (speed > 2) {
+        brushTrail.push({
+          x: e.clientX,
+          y: e.clientY,
+          vx: (Math.random() - 0.5) * 14,
+          vy: 8 + Math.random() * 14,
+          r: 1.2 + Math.random() * 1.4,
+          life: 0,
+          maxLife: 0.65 + Math.random() * 0.35,
+          warm: Math.random() < 0.4
+        });
+      }
+
+      if (sceneState === 'ready') {
+        const d = Math.hypot(e.clientX - sparkler.tipX, e.clientY - sparkler.tipY);
+        if (d < 85 || speed > 14) {
+          igniteSparkler();
+        }
+      } else if (sceneState === 'burning') {
+        sparkler.angVel += Math.max(-0.5, Math.min(0.5, vx * 0.015));
+      }
+
+      lastPX = e.clientX;
+      lastPY = e.clientY;
+    }, { passive: false });
+
+    window.addEventListener('pointerup', () => { isPointerDown = false; });
+    window.addEventListener('pointercancel', () => { isPointerDown = false; });
+
+    // Silent passive motion enhancement for swaying the sparkler (no intrusive permission prompt)
+    window.addEventListener('devicemotion', (e) => {
+      if (sceneState !== 'burning' && sceneState !== 'ready') return;
+      const acc = e.accelerationIncludingGravity;
+      if (!acc || typeof acc.x !== 'number') return;
+      sparkler.angVel += Math.max(-0.35, Math.min(0.35, -acc.x * 0.012));
+    }, { passive: true });
+
+    btnRelight.addEventListener('click', (e) => {
+      e.stopPropagation();
+      Sound.init();
+      Sound.playBell(1174.66, 0.045, 0.55);
+      resetToSparkler();
+    });
+
+    btnSound.addEventListener('click', (e) => {
+      e.stopPropagation();
+      Sound.toggle();
+    });
+
+    // WeChat iOS/Android built-in browser audio pre-unlock hook
+    document.addEventListener('WeixinJSBridgeReady', () => {
+      Sound.init();
+    }, false);
+
+    // ================= Main Animation Loop =================
+    let lastTime = performance.now();
+
+    function frame(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      const t = now * 0.001;
+
+      // Update sparkler pendulum
+      const cordLen = sparkler.cordLen();
+      const gravityAcc = -9.5 * Math.sin(sparkler.angle);
+      sparkler.angVel += gravityAcc * dt;
+      sparkler.angVel *= Math.pow(0.955, dt * 60);
+      sparkler.angle += sparkler.angVel * dt;
+      sparkler.angle = Math.max(-0.42, Math.min(0.42, sparkler.angle));
+
+      const anchorX = W * 0.5;
+      sparkler.tipX = anchorX + Math.sin(sparkler.angle) * cordLen;
+      sparkler.tipY = Math.cos(sparkler.angle) * cordLen;
+
+      // Compute burn stage & ambient glow
+      let glowStrength = 0.15;
+      let emberIntensity = 0;
+
+      if (sceneState === 'burning') {
+        burnTime += dt;
+        const p = burnTime / BURN_DURATION;
+
+        // 4 authentic Senko Hanabi stages
+        if (p < 0.16) {
+          emberIntensity = 0.55 + (p / 0.16) * 0.45;
+        } else if (p < 0.68) {
+          emberIntensity = 1.0 + 0.18 * Math.sin(t * 14);
+        } else if (p < 0.94) {
+          emberIntensity = Math.max(0.28, 1 - ((p - 0.68) / 0.26) * 0.72);
+        } else {
+          emberIntensity = 0.35;
+        }
+        glowStrength = 0.35 + emberIntensity * 0.55;
+
+        // Spawn pine-needle sparks
+        const spawnRate = p < 0.68 ? 0.92 : 0.52;
+        if (Math.random() < spawnRate) {
+          const count = p < 0.68 ? (2 + Math.floor(Math.random() * 3)) : (1 + Math.floor(Math.random() * 2));
+          for (let i = 0; i < count; i++) {
+            spawnSparklerNeedle(sparkler.tipX, sparkler.tipY, emberIntensity);
+          }
+        }
+
+        // Delicate periodic crackle audio
+        sparkler.crackleCooldown -= dt;
+        if (sparkler.crackleCooldown <= 0) {
+          Sound.playCrackle();
+          sparkler.crackleCooldown = (p < 0.68 ? 0.055 : 0.11) + Math.random() * 0.09;
+        }
+
+        // Finale transition: last ember leaps upward into Happy 2027!
+        if (burnTime >= BURN_DURATION) {
+          sceneState = 'ascending';
+          Sound.playLaunch();
+          finaleMeteor = {
+            x: sparkler.tipX,
+            y: sparkler.tipY,
+            sx: sparkler.tipX,
+            sy: sparkler.tipY,
+            tx: W * 0.5,
+            ty: Math.max(H * 0.24, 155),
+            p: 0,
+            dur: 0.78,
+            trail: []
+          };
+        }
+      } else if (sceneState === 'fireworks') {
+        glowStrength = Math.min(0.85, 0.2 + fwParticles.length * 0.005 + (happyState !== 'idle' ? 0.35 : 0));
+      }
+
+      // Draw Sky, Stars, Snow & Rooftop
+      drawBackground(t, dt, glowStrength);
+
+      // Draw Sparkler Cord & Ember (Act 1)
+      if (sceneState === 'ready' || sceneState === 'burning') {
+        ctx.save();
+        // Twisted paper cord
+        const midX = anchorX + Math.sin(sparkler.angle * 0.45) * cordLen * 0.52;
+        const midY = Math.cos(sparkler.angle * 0.45) * cordLen * 0.52;
+        ctx.strokeStyle = 'rgba(218, 232, 250, 0.58)';
+        ctx.lineWidth = 2.0;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(anchorX, -4);
+        ctx.quadraticCurveTo(midX, midY, sparkler.tipX, sparkler.tipY);
+        ctx.stroke();
+
+        // Slight paper twist knot near tip
+        ctx.strokeStyle = 'rgba(240, 245, 255, 0.78)';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(sparkler.tipX - Math.sin(sparkler.angle) * 14, sparkler.tipY - Math.cos(sparkler.angle) * 14);
+        ctx.lineTo(sparkler.tipX, sparkler.tipY);
+        ctx.stroke();
+
+        if (sceneState === 'ready') {
+          // Subtle inviting breathing pulse around unlit tip
+          const pulse = 0.5 + 0.5 * Math.sin(t * 2.8);
+          ctx.strokeStyle = `rgba(210, 235, 255, ${0.22 + pulse * 0.32})`;
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.arc(sparkler.tipX, sparkler.tipY, 10 + pulse * 8, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = '#edf5ff';
+          ctx.beginPath();
+          ctx.arc(sparkler.tipX, sparkler.tipY, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Ambient glow around lit sparkler
+          const rad = ctx.createRadialGradient(sparkler.tipX, sparkler.tipY, 3, sparkler.tipX, sparkler.tipY, 145 * emberIntensity);
+          rad.addColorStop(0, `rgba(255, 246, 214, ${0.32 * emberIntensity})`);
+          rad.addColorStop(0.38, `rgba(154, 212, 255, ${0.15 * emberIntensity})`);
+          rad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = rad;
+          ctx.fillRect(0, 0, W, H);
+        }
+        ctx.restore();
+      }
+
+      // Update & Draw Sparkler Pine-Needle Sparks
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = sparkParticles.length - 1; i >= 0; i--) {
+        const sp = sparkParticles[i];
+        sp.life += dt;
+        sp.vy += 95 * dt;
+        sp.vx *= Math.pow(0.962, dt * 60);
+        sp.vy *= Math.pow(0.962, dt * 60);
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.trail.push({ x: sp.x, y: sp.y });
+        if (sp.trail.length > 6) sp.trail.shift();
+
+        // Fork into Japanese pine-needle twigs!
+        if (sp.canBranch && !sp.branched && sp.life > sp.maxLife * 0.36) {
+          sp.branched = true;
+          const baseAng = Math.atan2(sp.vy, sp.vx);
+          [-0.48, 0.48].forEach(da => {
+            const spd = 72 + Math.random() * 68;
+            sparkParticles.push({
+              x: sp.x, y: sp.y,
+              vx: Math.cos(baseAng + da) * spd,
+              vy: Math.sin(baseAng + da) * spd,
+              life: 0,
+              maxLife: 0.22 + Math.random() * 0.16,
+              canBranch: false,
+              branched: true,
+              warm: sp.warm,
+              width: 1.35,
+              trail: [{ x: sp.x, y: sp.y }]
+            });
+          });
+        }
+
+        const a = Math.max(0, 1 - sp.life / sp.maxLife);
+        if (a <= 0) { sparkParticles.splice(i, 1); continue; }
+
+        if (sp.trail.length >= 2) {
+          const tail = sp.trail[0];
+          const grad = ctx.createLinearGradient(tail.x, tail.y, sp.x, sp.y);
+          grad.addColorStop(0, sp.warm ? 'rgba(255, 224, 150, 0)' : 'rgba(140, 210, 255, 0)');
+          grad.addColorStop(1, sp.warm ? `rgba(255, 245, 200, ${a * 0.98})` : `rgba(195, 236, 255, ${a * 0.98})`);
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = sp.width;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(tail.x, tail.y);
+          for (let j = 1; j < sp.trail.length; j++) {
+            ctx.lineTo(sp.trail[j].x, sp.trail[j].y);
+          }
+          ctx.stroke();
+
+          ctx.fillStyle = `rgba(255, 252, 240, ${a})`;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.width * 0.65, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      if (sceneState === 'burning') {
+        ctx.fillStyle = '#fff9e2';
+        ctx.shadowColor = '#ffe4a0';
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.arc(sparkler.tipX, sparkler.tipY, 3.8 + emberIntensity * 1.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      // Finale Ascending Meteor -> Happy 2027
+      if (sceneState === 'ascending' && finaleMeteor) {
+        finaleMeteor.p += dt / finaleMeteor.dur;
+        const u = Math.min(1, finaleMeteor.p);
+        const ease = 1 - Math.pow(1 - u, 2.3);
+        finaleMeteor.x = finaleMeteor.sx + (finaleMeteor.tx - finaleMeteor.sx) * ease + Math.sin(u * Math.PI) * 14;
+        finaleMeteor.y = finaleMeteor.sy + (finaleMeteor.ty - finaleMeteor.sy) * ease;
+        finaleMeteor.trail.push({ x: finaleMeteor.x, y: finaleMeteor.y });
+        if (finaleMeteor.trail.length > 18) finaleMeteor.trail.shift();
+
+        for (let j = 1; j < finaleMeteor.trail.length; j++) {
+          const a = j / finaleMeteor.trail.length;
+          ctx.fillStyle = `rgba(230, 245, 255, ${a * 0.9})`;
+          ctx.beginPath();
+          ctx.arc(finaleMeteor.trail[j].x, finaleMeteor.trail[j].y, a * 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#fff9df';
+        ctx.beginPath();
+        ctx.arc(finaleMeteor.x, finaleMeteor.y, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (finaleMeteor.p >= 1) {
+          sceneState = 'fireworks';
+          triggerHappy2027(finaleMeteor.tx, finaleMeteor.ty);
+          finaleMeteor = null;
+          if (!skyHintShown) {
+            skyHintShown = true;
+            setTimeout(() => {
+              if (sceneState === 'fireworks' && fireworksLaunched === 0) {
+                hintEl.style.top = '58%';
+                showHint('点点夜空', 3200);
+              }
+            }, 2600);
+          }
+        }
+      }
+
+      // Update & Draw "Happy 2027" Stardust Particles
+      if (happyState !== 'idle') {
+        happyTimer += dt;
+        if (happyState === 'forming' && happyTimer > 1.2) {
+          happyState = 'holding';
+          happyTimer = 0;
+        } else if (happyState === 'holding' && happyTimer > 4.0) {
+          happyState = 'dispersing';
+          happyTimer = 0;
+        } else if (happyState === 'dispersing' && happyTimer > 2.4) {
+          happyState = 'idle';
+          happyParticles.length = 0;
+        }
+
+        // Whisper-soft glowing chalk undertone for instant legibility
+        const textHaloAlpha = happyState === 'forming'
+          ? Math.min(0.26, happyTimer * 0.25)
+          : happyState === 'holding'
+            ? 0.26
+            : Math.max(0, 0.26 * (1 - happyTimer / 1.6));
+        if (textHaloAlpha > 0.01) {
+          const offW = Math.min(360, Math.floor(W * 0.88));
+          const offH = 170;
+          const offsetY = Math.max(H * 0.135, 70);
+          const f1 = Math.max(38, Math.min(54, offW * 0.15));
+          const f2 = Math.max(48, Math.min(68, offW * 0.19));
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.shadowColor = 'rgba(165, 220, 255, 0.95)';
+          ctx.shadowBlur = 16;
+          ctx.fillStyle = `rgba(235, 246, 255, ${textHaloAlpha})`;
+          ctx.font = `italic 500 ${f1}px Georgia, "Times New Roman", serif`;
+          ctx.fillText('Happy', W / 2, offsetY + offH * 0.30);
+          ctx.font = `500 ${f2}px Georgia, "Times New Roman", serif`;
+          ctx.fillText('2027', W / 2, offsetY + offH * 0.72);
+          ctx.restore();
+        }
+
+        for (let i = 0; i < happyParticles.length; i++) {
+          const hp = happyParticles[i];
+          if (happyState === 'forming' || happyState === 'holding') {
+            hp.x += (hp.tx - hp.x) * Math.min(1, dt * 5.2);
+            hp.y += (hp.ty - hp.y) * Math.min(1, dt * 5.2);
+            hp.alpha = Math.min(1, hp.alpha + dt * 2.2);
+          } else {
+            hp.x += hp.disperseVx * dt;
+            hp.y += hp.disperseVy * dt;
+            hp.alpha = Math.max(0, 1 - happyTimer / 2.2);
+          }
+
+          const twinkle = 0.62 + 0.38 * Math.sin(t * 2.8 + hp.phase);
+          const driftY = Math.sin(t * 1.1 + hp.phase) * 0.7;
+          ctx.fillStyle = hp.warm
+            ? `rgba(255, 242, 198, ${hp.alpha * twinkle})`
+            : `rgba(210, 238, 255, ${hp.alpha * twinkle})`;
+          ctx.beginPath();
+          ctx.arc(hp.x, hp.y + driftY, hp.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Update & Draw Cat-Launched Firework Rockets
+      let focusX = W * 0.5;
+      let focusY = sceneState === 'ready' || sceneState === 'burning' ? sparkler.tipY : H * 0.3;
+
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const rk = rockets[i];
+        rk.p += dt / rk.dur;
+        const u = Math.min(1, rk.p), inv = 1 - u;
+        const x = inv * inv * rk.sx + 2 * inv * u * rk.cx + u * u * rk.tx;
+        const y = inv * inv * rk.sy + 2 * inv * u * rk.cy + u * u * rk.ty;
+        focusX = x;
+        focusY = y;
+
+        rk.trail.push({ x, y });
+        if (rk.trail.length > 16) rk.trail.shift();
+
+        for (let j = 1; j < rk.trail.length; j++) {
+          const a = j / rk.trail.length;
+          ctx.fillStyle = `rgba(232, 245, 255, ${a * 0.85})`;
+          ctx.beginPath();
+          ctx.arc(rk.trail[j].x, rk.trail[j].y, a * 2.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#fff9df';
+        ctx.beginPath();
+        ctx.arc(x, y, 3.0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (rk.p >= 1) {
+          explodeFirework(rk.tx, rk.ty, rk.cat, rk.shape);
+          rockets.splice(i, 1);
+        }
+      }
+
+      // Soft bloom flash on firework detonation
+      for (let i = bloomFlashes.length - 1; i >= 0; i--) {
+        const bf = bloomFlashes[i];
+        bf.life += dt;
+        const a = Math.max(0, 1 - bf.life / bf.maxLife);
+        if (a <= 0) { bloomFlashes.splice(i, 1); continue; }
+        const r = bf.radius * (0.45 + 0.55 * (1 - a));
+        const g = ctx.createRadialGradient(bf.x, bf.y, 2, bf.x, bf.y, r);
+        g.addColorStop(0, `rgba(245, 250, 255, ${a * 0.35})`);
+        g.addColorStop(0.45, `rgba(170, 222, 255, ${a * 0.16})`);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(bf.x, bf.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Update & Draw Firework Stardust Particles
+      for (let i = fwParticles.length - 1; i >= 0; i--) {
+        const fp = fwParticles[i];
+        fp.life += dt;
+        fp.vx *= Math.pow(fp.drag, dt * 60);
+        fp.vy = fp.vy * Math.pow(fp.drag, dt * 60) + fp.grav * dt;
+        fp.x += fp.vx * dt;
+        fp.y += fp.vy * dt;
+        if (!fp.trail) fp.trail = [];
+        fp.trail.push({ x: fp.x, y: fp.y });
+        if (fp.trail.length > 7) fp.trail.shift();
+
+        const a = Math.max(0, 1 - fp.life / fp.maxLife);
+        if (a <= 0) { fwParticles.splice(i, 1); continue; }
+
+        const tw = 0.72 + 0.28 * Math.sin(t * 15 + i);
+        ctx.globalAlpha = a * tw;
+        if (fp.trail.length >= 2) {
+          ctx.strokeStyle = fp.color;
+          ctx.lineWidth = fp.r * 1.05;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(fp.trail[0].x, fp.trail[0].y);
+          for (let j = 1; j < fp.trail.length; j++) {
+            ctx.lineTo(fp.trail[j].x, fp.trail[j].y);
+          }
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(fp.x, fp.y, fp.r * 0.78, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Floating Poetic Micro-Quote & Stardust Motes
+      for (let i = quoteMotes.length - 1; i >= 0; i--) {
+        const qm = quoteMotes[i];
+        qm.life += dt;
+        qm.x += qm.vx * dt;
+        qm.y += qm.vy * dt;
+        const a = Math.sin(Math.min(1, qm.life / qm.maxLife) * Math.PI);
+        if (qm.life >= qm.maxLife) { quoteMotes.splice(i, 1); continue; }
+        ctx.fillStyle = qm.warm
+          ? `rgba(255, 240, 194, ${a * 0.85})`
+          : `rgba(206, 236, 255, ${a * 0.85})`;
+        ctx.beginPath();
+        ctx.arc(qm.x, qm.y, qm.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (activeQuote) {
+        activeQuote.age += dt;
+        const totalDur = activeQuote.fadeIn + activeQuote.hold + activeQuote.fadeOut;
+        if (activeQuote.age >= totalDur) {
+          activeQuote = null;
+        } else {
+          let qa = 1;
+          let yShift = 0;
+          if (activeQuote.age < activeQuote.fadeIn) {
+            const u = activeQuote.age / activeQuote.fadeIn;
+            const ease = 1 - Math.pow(1 - u, 3);
+            qa = ease;
+            yShift = (1 - ease) * 9;
+          } else if (activeQuote.age > activeQuote.fadeIn + activeQuote.hold) {
+            const u = (activeQuote.age - activeQuote.fadeIn - activeQuote.hold) / activeQuote.fadeOut;
+            qa = Math.max(0, 1 - u);
+            yShift = -u * 8;
+            if (!activeQuote.dissolved) {
+              activeQuote.dissolved = true;
+              const baseY = Math.max(H * 0.22, 132);
+              for (let k = 0; k < 14; k++) {
+                quoteMotes.push({
+                  x: W * 0.5 + (Math.random() - 0.5) * Math.min(240, W * 0.65),
+                  y: baseY + (Math.random() - 0.5) * 44,
+                  vx: (Math.random() - 0.5) * 16,
+                  vy: -8 - Math.random() * 14,
+                  r: 0.9 + Math.random() * 1.1,
+                  life: 0,
+                  maxLife: 1.3 + Math.random() * 0.8,
+                  warm: Math.random() < 0.45
+                });
+              }
+            }
+          }
+
+          const fontSize = Math.max(14, Math.min(17.5, W * 0.042));
+          const lineH = fontSize * 1.85;
+          const lines = activeQuote.lines;
+          const centerY = Math.max(H * 0.22, 136) + yShift;
+          const startY = centerY - ((lines.length - 1) * lineH) / 2;
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = `400 ${fontSize}px "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", Georgia, serif`;
+          ctx.shadowColor = `rgba(154, 212, 255, ${qa * 0.78})`;
+          ctx.shadowBlur = 14;
+
+          // Whisper tiny star ornament above the quote
+          ctx.fillStyle = `rgba(255, 242, 198, ${qa * 0.72})`;
+          ctx.font = `400 10px Georgia, serif`;
+          ctx.fillText('✦', W * 0.5, startY - lineH * 0.85);
+
+          ctx.font = `400 ${fontSize}px "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", Georgia, serif`;
+          ctx.fillStyle = `rgba(240, 247, 255, ${qa * 0.94})`;
+          lines.forEach((line, idx) => {
+            // Add delicate airy letter spacing manually for crisp rendering across iOS & Android
+            const spaced = line.split('').join('\u200A');
+            ctx.fillText(spaced, W * 0.5, startY + idx * lineH);
+          });
+          ctx.restore();
+        }
+      }
+
+      // Finger Drag Stardust Brush Trail
+      for (let i = brushTrail.length - 1; i >= 0; i--) {
+        const bt = brushTrail[i];
+        bt.life += dt;
+        bt.x += bt.vx * dt;
+        bt.y += bt.vy * dt;
+        const a = Math.max(0, 1 - bt.life / bt.maxLife);
+        if (a <= 0) { brushTrail.splice(i, 1); continue; }
+        ctx.fillStyle = bt.warm
+          ? `rgba(255, 240, 192, ${a * 0.8})`
+          : `rgba(205, 236, 255, ${a * 0.8})`;
+        ctx.beginPath();
+        ctx.arc(bt.x, bt.y, bt.r * a, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Update & Draw The Three Cats
+      for (const cat of cats) {
+        cat.paw = Math.max(0, cat.paw - dt * 1.35);
+        cat.bounce = Math.max(0, cat.bounce - dt * 2.5);
+        cat.pokeTimer = Math.max(0, cat.pokeTimer - dt);
+        cat.earTwitch = Math.max(0, cat.earTwitch - dt * 1.8);
+
+        // Bell spring physics
+        const bellAcc = -38 * cat.bellSwing - 4.5 * cat.bellVel;
+        cat.bellVel += bellAcc * dt;
+        cat.bellSwing += cat.bellVel * dt;
+
+        // Natural blinking
+        cat.blinkTimer -= dt;
+        if (cat.blinkTimer <= 0) {
+          cat.blinking = 0.14;
+          cat.blinkTimer = 2.8 + Math.random() * 4.2;
+        }
+        cat.blinking = Math.max(0, cat.blinking - dt);
+
+        drawPictureBookCat(cat, t, focusX, focusY, glowStrength);
+      }
+
+      // Floating cute marks above poked cats
+      for (let i = floatingMarks.length - 1; i >= 0; i--) {
+        const fm = floatingMarks[i];
+        fm.life += dt;
+        fm.y += fm.vy * dt;
+        const a = Math.sin(Math.min(1, fm.life / fm.maxLife) * Math.PI);
+        if (fm.life >= fm.maxLife) { floatingMarks.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.fillStyle = fm.color;
+        ctx.font = `${Math.round(15 * catScale)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(fm.symbol, fm.x, fm.y);
+        ctx.restore();
+      }
+
+      // Tactile Risograph Paper Grain Overlay
+      if (grainPattern) {
+        ctx.fillStyle = grainPattern;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+    resetToSparkler();
+    requestAnimationFrame(frame);
+  })();
+  </script>
+</body>
+</html>
