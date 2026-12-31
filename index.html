@@ -162,11 +162,27 @@
     const iconSoundOn = document.getElementById('icon-sound-on');
     const iconSoundOff = document.getElementById('icon-sound-off');
 
-    // ================= Audio Engine (Whisper-Soft Pure Web Audio) =================
+    // ================= Audio Engine (Warm Felt-Piano + Starlight Web Audio) =================
     const Sound = {
       ctx: null,
+      master: null,
       enabled: true,
       unlocked: false,
+      fwStep: 0,
+      catNoteCursor: [0, 0, 0],
+
+      // Dreamy D-major starry piano notes (Hz) spanning warm bass to sparkling treble
+      fwChords: [
+        [293.66, 440.00, 554.37, 659.25, 739.99, 880.00, 1174.66], // Dmaj9
+        [246.94, 369.99, 440.00, 587.33, 739.99, 987.77, 1174.66], // Bm7(9)
+        [392.00, 493.88, 587.33, 739.99, 880.00, 1174.66, 1318.51], // Gmaj9
+        [329.63, 440.00, 554.37, 659.25, 880.00, 1108.73, 1318.51]  // A6/9
+      ],
+      catScales: [
+        [392.00, 440.00, 493.88, 587.33, 659.25, 739.99], // Fold: warm mid piano
+        [293.66, 329.63, 369.99, 440.00, 493.88, 587.33], // Tux: cozy lower-mid piano
+        [587.33, 659.25, 739.99, 880.00, 987.77, 1174.66] // White: bright sparkling treble piano
+      ],
 
       init() {
         if (!this.enabled) return;
@@ -174,6 +190,17 @@
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return;
           this.ctx = new AC();
+          const comp = this.ctx.createDynamicsCompressor();
+          comp.threshold.value = -14;
+          comp.knee.value = 18;
+          comp.ratio.value = 4;
+          comp.attack.value = 0.004;
+          comp.release.value = 0.16;
+
+          const masterGain = this.ctx.createGain();
+          masterGain.gain.value = 0.92;
+          masterGain.connect(comp).connect(this.ctx.destination);
+          this.master = masterGain;
         }
         if (this.ctx.state === 'suspended') {
           this.ctx.resume().catch(() => {});
@@ -188,16 +215,64 @@
         iconSoundOff.style.display = this.enabled ? 'none' : '';
         if (this.enabled) {
           this.init();
-          this.playBell(1046.5, 0.06);
+          this.playPianoNote(880.0, 0.2, 0.85, 0);
         }
       },
 
-      // Soft match ignition shimmer
+      // Rich warm felt-piano note (fundamental + 2nd/3rd harmonics + soft hammer felt attack)
+      playPianoNote(freq, vol = 0.22, dur = 1.45, delay = 0) {
+        if (!this.enabled || !this.ctx || !this.master) return;
+        const now = this.ctx.currentTime + delay;
+
+        const out = this.ctx.createGain();
+        out.gain.setValueAtTime(0.0001, now);
+        out.gain.linearRampToValueAtTime(vol, now + 0.009);
+        out.gain.exponentialRampToValueAtTime(vol * 0.42, now + 0.14);
+        out.gain.exponentialRampToValueAtTime(0.0004, now + dur);
+
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(Math.min(6200, freq * 6.5), now);
+        lp.frequency.exponentialRampToValueAtTime(Math.max(700, freq * 2.1), now + dur * 0.65);
+
+        // Fundamental (triangle) + slight detuned warmth (sine) + upper harmonic shimmer
+        const o1 = this.ctx.createOscillator();
+        const o2 = this.ctx.createOscillator();
+        const o3 = this.ctx.createOscillator();
+        const g1 = this.ctx.createGain();
+        const g2 = this.ctx.createGain();
+        const g3 = this.ctx.createGain();
+
+        o1.type = 'triangle';
+        o1.frequency.setValueAtTime(freq, now);
+        g1.gain.value = 0.68;
+
+        o2.type = 'sine';
+        o2.frequency.setValueAtTime(freq * 2.001, now);
+        g2.gain.setValueAtTime(0.24, now);
+        g2.gain.exponentialRampToValueAtTime(0.02, now + dur * 0.55);
+
+        o3.type = 'sine';
+        o3.frequency.setValueAtTime(freq * 3.004, now);
+        g3.gain.setValueAtTime(0.08, now);
+        g3.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.25);
+
+        o1.connect(g1).connect(lp);
+        o2.connect(g2).connect(lp);
+        o3.connect(g3).connect(lp);
+        lp.connect(out).connect(this.master);
+
+        o1.start(now); o2.start(now); o3.start(now);
+        o1.stop(now + dur + 0.05);
+        o2.stop(now + dur * 0.6 + 0.05);
+        o3.stop(now + dur * 0.3 + 0.05);
+      },
+
+      // Soft match ignition shimmer + warm piano chord
       playIgnite() {
-        if (!this.enabled || !this.ctx) return;
+        if (!this.enabled || !this.ctx || !this.master) return;
         const now = this.ctx.currentTime;
-        // Filtered soft air strike
-        const len = Math.floor(this.ctx.sampleRate * 0.22);
+        const len = Math.floor(this.ctx.sampleRate * 0.24);
         const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
         const ch = buf.getChannelData(0);
         for (let i = 0; i < len; i++) {
@@ -207,140 +282,148 @@
         src.buffer = buf;
         const filter = this.ctx.createBiquadFilter();
         filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(1800, now);
-        filter.frequency.exponentialRampToValueAtTime(3400, now + 0.18);
-        filter.Q.value = 1.6;
+        filter.frequency.setValueAtTime(1600, now);
+        filter.frequency.exponentialRampToValueAtTime(3400, now + 0.2);
+        filter.Q.value = 1.4;
         const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(0.09, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-        src.connect(filter).connect(gain).connect(this.ctx.destination);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        src.connect(filter).connect(gain).connect(this.master);
         src.start(now);
 
-        // Warm crystalline ping
-        this.playBell(880, 0.055, 0.65);
+        this.playPianoNote(587.33, 0.22, 1.2, 0.02);
+        this.playPianoNote(880.00, 0.18, 1.35, 0.09);
       },
 
-      // Delicate senko hanabi crackle tick
+      // Crisp, clearly audible senko hanabi crackle tick
       playCrackle() {
-        if (!this.enabled || !this.ctx) return;
+        if (!this.enabled || !this.ctx || !this.master) return;
         const now = this.ctx.currentTime;
-        const len = Math.floor(this.ctx.sampleRate * 0.025);
+        const len = Math.floor(this.ctx.sampleRate * 0.028);
         const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
         const ch = buf.getChannelData(0);
         for (let i = 0; i < len; i++) {
-          ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.22));
+          ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.24));
         }
         const src = this.ctx.createBufferSource();
         src.buffer = buf;
         const filter = this.ctx.createBiquadFilter();
         filter.type = 'highpass';
-        filter.frequency.value = 2600 + Math.random() * 2400;
+        filter.frequency.value = 2400 + Math.random() * 2400;
         const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(0.028 + Math.random() * 0.022, now);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.024);
-        src.connect(filter).connect(gain).connect(this.ctx.destination);
+        gain.gain.setValueAtTime(0.085 + Math.random() * 0.065, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.026);
+        src.connect(filter).connect(gain).connect(this.master);
         src.start(now);
       },
 
-      // Soft rising stardust meteor
-      playLaunch() {
-        if (!this.enabled || !this.ctx) return;
+      // Light rising piano grace note on firework launch
+      playLaunch(xRatio = 0.5) {
+        if (!this.enabled || !this.ctx || !this.master) return;
+        const chord = this.fwChords[Math.floor(this.fwStep / 2) % this.fwChords.length];
+        const idx = Math.max(0, Math.min(chord.length - 2, Math.floor(xRatio * (chord.length - 1))));
+        this.playPianoNote(chord[idx], 0.14, 0.65, 0);
+
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(420 + Math.random() * 110, now);
-        osc.frequency.exponentialRampToValueAtTime(980 + Math.random() * 200, now + 0.32);
+        osc.frequency.setValueAtTime(440 + xRatio * 220, now);
+        osc.frequency.exponentialRampToValueAtTime(980 + xRatio * 340, now + 0.34);
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.032, now + 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.34);
-        osc.connect(gain).connect(this.ctx.destination);
+        gain.gain.linearRampToValueAtTime(0.065, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+        osc.connect(gain).connect(this.master);
         osc.start(now);
-        osc.stop(now + 0.36);
+        osc.stop(now + 0.38);
       },
 
-      // Gentle pentatonic celesta bloom + distant muffled puff
-      playFireworkBloom(catIdx = 0, isSpecial = false) {
-        if (!this.enabled || !this.ctx) return;
+      // Rich piano melody & broken chord on firework bloom (pitch responds to tap position + progression!)
+      playFireworkBloom(catIdx = 0, isSpecial = false, xRatio = 0.5) {
+        if (!this.enabled || !this.ctx || !this.master) return;
         const now = this.ctx.currentTime;
 
-        // Soft muffled sky puff
-        const len = Math.floor(this.ctx.sampleRate * 0.35);
+        // Soft distant firework puff
+        const len = Math.floor(this.ctx.sampleRate * 0.38);
         const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
         const ch = buf.getChannelData(0);
         for (let i = 0; i < len; i++) {
-          ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
+          ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.24));
         }
         const src = this.ctx.createBufferSource();
         src.buffer = buf;
         const lp = this.ctx.createBiquadFilter();
         lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(520, now);
-        lp.frequency.exponentialRampToValueAtTime(140, now + 0.32);
+        lp.frequency.setValueAtTime(560, now);
+        lp.frequency.exponentialRampToValueAtTime(140, now + 0.35);
         const ng = this.ctx.createGain();
-        ng.gain.setValueAtTime(0.06, now);
-        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
-        src.connect(lp).connect(ng).connect(this.ctx.destination);
+        ng.gain.setValueAtTime(0.16, now);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.37);
+        src.connect(lp).connect(ng).connect(this.master);
         src.start(now);
 
-        // Ethereal celesta sparkle notes (D-major / B-minor starlight pentatonic)
-        const scales = [
-          [587.33, 880.0, 1174.66], // D5 A5 D6 (Fold)
-          [659.25, 987.77, 1318.51], // E5 B5 E6 (Tux)
-          [739.99, 1108.73, 1479.98] // F#5 C#6 F#6 (White)
-        ];
-        const chord = scales[catIdx % 3];
-        const notes = isSpecial ? [...chord, chord[0] * 2] : [chord[0], chord[1]];
-        notes.forEach((freq, idx) => {
-          this.playBell(freq, isSpecial ? 0.045 : 0.036, 1.15, idx * 0.055);
-        });
+        // Flowing piano chord progression + spatial pitch mapping!
+        const chord = this.fwChords[Math.floor(this.fwStep / 2) % this.fwChords.length];
+        this.fwStep++;
+        const baseIdx = Math.max(0, Math.min(chord.length - 3, Math.floor(xRatio * (chord.length - 2))));
+
+        if (isSpecial) {
+          // Lush 4-note cascading piano arpeggio for Saturn / Crescent / Cathead
+          const notes = [chord[0], chord[baseIdx + 1], chord[baseIdx + 2], chord[chord.length - 1]];
+          notes.forEach((f, i) => {
+            this.playPianoNote(f, 0.24 - i * 0.02, 2.0, i * 0.075);
+          });
+        } else {
+          // Expressive 2-3 note piano motif varying by tap position & cat
+          const root = chord[baseIdx];
+          const mid = chord[Math.min(chord.length - 1, baseIdx + 1 + (catIdx % 2))];
+          const top = chord[Math.min(chord.length - 1, baseIdx + 2)];
+          this.playPianoNote(root, 0.24, 1.6, 0);
+          this.playPianoNote(mid, 0.20, 1.55, 0.065);
+          if (this.fwStep % 2 === 0) {
+            this.playPianoNote(top, 0.16, 1.65, 0.13);
+          }
+        }
       },
 
-      // Shimmering reveal chord for Happy 2027
+      // Sweeping felt-piano arpeggio for Happy 2027 reveal
       playReveal2027() {
-        if (!this.enabled || !this.ctx) return;
-        const notes = [587.33, 739.99, 880.0, 1108.73, 1318.51, 1760.0];
+        if (!this.enabled || !this.ctx || !this.master) return;
+        const notes = [293.66, 440.00, 587.33, 659.25, 739.99, 880.00, 1174.66];
         notes.forEach((f, idx) => {
-          this.playBell(f, 0.042, 1.9, idx * 0.085);
+          this.playPianoNote(f, 0.22 - idx * 0.012, 2.4, idx * 0.085);
         });
       },
 
-      // Cute little collar bell jingle (subtle pitch variation per mood!)
+      // Playful leaping piano note + delicate bell sparkle when poking a cat!
       playCatBell(catIdx, moodIdx = 0) {
-        if (!this.enabled || !this.ctx) return;
-        const base = catIdx === 0 ? 1244.5 : catIdx === 1 ? 987.8 : 1480.0;
-        const moodFactor = [0.94, 1.06, 0.88, 1.18, 1.12, 1.26][moodIdx % 6];
-        const f = base * moodFactor;
-        this.playBell(f, 0.052, 0.48, 0);
-        this.playBell(f * 1.25, 0.038, 0.42, 0.065);
+        if (!this.enabled || !this.ctx || !this.master) return;
+        const scale = this.catScales[catIdx % 3];
+        const step = this.catNoteCursor[catIdx % 3];
+        this.catNoteCursor[catIdx % 3] = (step + 1) % scale.length;
+
+        const mainNote = scale[(step + moodIdx) % scale.length];
+        const harmonyNote = scale[(step + moodIdx + 2) % scale.length];
+
+        // Clear playful piano note + tiny upper chime grace note
+        this.playPianoNote(mainNote, 0.26, 1.15, 0);
+        this.playPianoNote(harmonyNote, 0.18, 1.0, 0.07);
+        this.playBell(mainNote * 2, 0.085, 0.55, 0.04);
       },
 
-      playBell(freq, vol = 0.045, dur = 0.9, delay = 0) {
-        if (!this.enabled || !this.ctx) return;
+      playBell(freq, vol = 0.09, dur = 0.8, delay = 0) {
+        if (!this.enabled || !this.ctx || !this.master) return;
         const now = this.ctx.currentTime + delay;
         const osc = this.ctx.createOscillator();
-        const overtone = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
-        const g2 = this.ctx.createGain();
-
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, now);
-        overtone.type = 'triangle';
-        overtone.frequency.setValueAtTime(freq * 2.003, now);
-
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.01);
         gain.gain.exponentialRampToValueAtTime(0.0005, now + dur);
-
-        g2.gain.setValueAtTime(vol * 0.18, now);
-        g2.gain.exponentialRampToValueAtTime(0.0002, now + dur * 0.45);
-
-        osc.connect(gain).connect(this.ctx.destination);
-        overtone.connect(g2).connect(this.ctx.destination);
+        osc.connect(gain).connect(this.master);
         osc.start(now);
-        overtone.start(now);
         osc.stop(now + dur + 0.05);
-        overtone.stop(now + dur * 0.5 + 0.05);
       }
     };
 
@@ -980,7 +1063,7 @@
     let nextCatIdx = 2; // Start with snowy white cat waving paw first!
     let skyHintShown = false;
 
-    // Curated Cosmic Micro-Poems & Light Blessings (Shuffled without repeats)
+    // Curated Cosmic Micro-Poems & Light Blessings (13 shuffled + 2 fixed playful ending lines!)
     const QUOTE_POOL = [
       ['地球又认真绕了太阳一圈', '2027 准时抵达'],
       ['今晚的星光出发于很久以前', '刚好落在你抬头的时候'],
@@ -991,32 +1074,54 @@
       ['不用急着找到所有答案', '2027 会慢慢把有趣的问题递给你'],
       ['新的一年，也请理直气壮地', '把时间浪费在喜欢的事情上'],
       ['2027，继续对世界保持一点', '聪明的天真'],
-      ['小小的宇宙', '装下你大大的好奇']
+      ['小小的宇宙', '装下你大大的好奇'],
+      ['愿你看得懂世界的复杂', '也依然觉得一朵云很好玩'],
+      ['愿你在漫长的时间里', '始终保有对某个瞬间心动的能力'],
+      ['本来只准备了一个新年快乐', '后来觉得，365天，还是多祝几次吧']
     ];
-    let quoteDeck = [];
+    const ENDING_QUOTES = [
+      ['怎么还在点', '库存已经用完了'],
+      ['真的用完了，没骗你', '那最后再祝你新年快乐吧', 'bye~']
+    ];
+    let quoteQueue = [];
+    let quotesExhausted = false;
     let activeQuote = null;
     let quoteMotes = [];
     let burstsSinceQuote = 1; // Trigger first quote on the 2nd firework burst after Happy 2027 clears
 
-    function nextQuoteLines() {
-      if (!quoteDeck.length) {
-        quoteDeck = QUOTE_POOL.slice();
-        for (let i = quoteDeck.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [quoteDeck[i], quoteDeck[j]] = [quoteDeck[j], quoteDeck[i]];
-        }
+    function buildQuoteQueue() {
+      const shuffled = QUOTE_POOL.slice();
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
       }
-      return quoteDeck.pop();
+      // Append the two fixed comedic endings at penultimate & final positions
+      quoteQueue = [...shuffled, ...ENDING_QUOTES];
+      quotesExhausted = false;
+    }
+
+    function nextQuoteLines() {
+      if (quotesExhausted) return null;
+      if (!quoteQueue.length) {
+        quotesExhausted = true;
+        return null;
+      }
+      const next = quoteQueue.shift();
+      if (!quoteQueue.length) {
+        quotesExhausted = true;
+      }
+      return next;
     }
 
     function triggerRandomQuote() {
       const lines = nextQuoteLines();
+      if (!lines) return;
       activeQuote = {
         lines,
         age: 0,
-        fadeIn: 0.95,
-        hold: 3.7,
-        fadeOut: 1.35,
+        fadeIn: 0.9,
+        hold: lines.length >= 3 ? 4.3 : 3.7,
+        fadeOut: 1.3,
         dissolved: false
       };
       // Spawn delicate stardust motes around the quote
@@ -1151,6 +1256,7 @@
       activeQuote = null;
       quoteMotes.length = 0;
       burstsSinceQuote = 1;
+      buildQuoteQueue();
       hintEl.style.top = '50%';
       showHint('轻划点燃');
     }
@@ -1199,7 +1305,7 @@
       cat.paw = 1;
       cat.bounce = 1;
       cat.bellVel += (Math.random() > 0.5 ? 1 : -1) * 9;
-      Sound.playLaunch();
+      Sound.playLaunch(Math.max(0, Math.min(1, tx / Math.max(1, W))));
 
       // Choose special shape periodically!
       let shape = 'willow';
@@ -1245,14 +1351,14 @@
       }
 
       const isSpecial = shape === 'saturn' || shape === 'crescent' || shape === 'cathead';
-      Sound.playFireworkBloom(cat.idx, isSpecial);
+      Sound.playFireworkBloom(cat.idx, isSpecial, Math.max(0, Math.min(1, x / Math.max(1, W))));
       bloomFlashes.push({ x, y, life: 0, maxLife: 0.55, color: pal[0], radius: isSpecial ? 115 : 95 });
 
-      // Gently reveal a random short poem or blessing every 2-3 fireworks (never overlapping Happy 2027)
-      if (happyState === 'idle' && !activeQuote) {
+      // Gently reveal next quote every ~2 bursts (and immediately follow up on the final 2 comedic lines!)
+      if (happyState === 'idle' && !activeQuote && !quotesExhausted) {
         burstsSinceQuote++;
         if (burstsSinceQuote >= 2) {
-          burstsSinceQuote = Math.random() < 0.55 ? 0 : -1;
+          burstsSinceQuote = quoteQueue.length <= 2 ? 1 : 0;
           triggerRandomQuote();
         }
       }
@@ -1724,7 +1830,7 @@
     btnRelight.addEventListener('click', (e) => {
       e.stopPropagation();
       Sound.init();
-      Sound.playBell(1174.66, 0.045, 0.55);
+      Sound.playPianoNote(1174.66, 0.2, 0.9, 0);
       resetToSparkler();
     });
 
@@ -2172,17 +2278,28 @@
             }
           }
 
-          const fontSize = Math.max(14, Math.min(17.5, W * 0.042));
-          const lineH = fontSize * 1.85;
+          let fontSize = Math.max(14, Math.min(17.5, W * 0.042));
           const lines = activeQuote.lines;
-          const centerY = Math.max(H * 0.22, 136) + yShift;
-          const startY = centerY - ((lines.length - 1) * lineH) / 2;
+          const spacedLines = lines.map(line => line.split('').join('\u200A'));
 
           ctx.save();
           ctx.globalCompositeOperation = 'source-over';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
+
+          // Ensure even longer lines fit gracefully with generous side margins on narrow phones
+          const maxAllowedW = W * 0.86;
           ctx.font = `400 ${fontSize}px "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", Georgia, serif`;
+          let widest = 0;
+          for (const sl of spacedLines) widest = Math.max(widest, ctx.measureText(sl).width);
+          if (widest > maxAllowedW && widest > 0) {
+            fontSize = Math.max(12.5, fontSize * (maxAllowedW / widest));
+          }
+
+          const lineH = fontSize * 1.85;
+          const centerY = Math.max(H * 0.22, 136) + yShift;
+          const startY = centerY - ((lines.length - 1) * lineH) / 2;
+
           ctx.shadowColor = `rgba(154, 212, 255, ${qa * 0.78})`;
           ctx.shadowBlur = 14;
 
@@ -2193,9 +2310,7 @@
 
           ctx.font = `400 ${fontSize}px "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", Georgia, serif`;
           ctx.fillStyle = `rgba(240, 247, 255, ${qa * 0.94})`;
-          lines.forEach((line, idx) => {
-            // Add delicate airy letter spacing manually for crisp rendering across iOS & Android
-            const spaced = line.split('').join('\u200A');
+          spacedLines.forEach((spaced, idx) => {
             ctx.fillText(spaced, W * 0.5, startY + idx * lineH);
           });
           ctx.restore();
